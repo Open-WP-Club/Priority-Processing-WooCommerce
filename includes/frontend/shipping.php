@@ -94,7 +94,7 @@ class Frontend_Shipping {
 			return $rates;
 		}
 
-		$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$priority_fee = Core_Fee::get_cart_amount();
 
 		if ( $priority_fee <= 0 ) {
 			return $rates;
@@ -159,7 +159,7 @@ class Frontend_Shipping {
 			return $request_data;
 		}
 
-		$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$priority_fee = Core_Fee::get_cart_amount();
 
 		if ( $priority_fee <= 0 ) {
 			return $request_data;
@@ -208,7 +208,7 @@ class Frontend_Shipping {
 			return $request_data;
 		}
 
-		$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$priority_fee = Core_Fee::get_cart_amount();
 
 		if ( $priority_fee <= 0 ) {
 			return $request_data;
@@ -245,7 +245,7 @@ class Frontend_Shipping {
 			return $request_data;
 		}
 
-		$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$priority_fee = Core_Fee::get_cart_amount();
 
 		if ( $priority_fee <= 0 ) {
 			return $request_data;
@@ -282,7 +282,7 @@ class Frontend_Shipping {
 			return $request_data;
 		}
 
-		$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$priority_fee = Core_Fee::get_cart_amount();
 
 		if ( $priority_fee <= 0 ) {
 			return $request_data;
@@ -319,7 +319,7 @@ class Frontend_Shipping {
 			return $request_data;
 		}
 
-		$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$priority_fee = Core_Fee::get_cart_amount();
 
 		if ( $priority_fee <= 0 ) {
 			return $request_data;
@@ -358,7 +358,7 @@ class Frontend_Shipping {
 		}
 
 		try {
-			$priority_fee = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+			$priority_fee = Core_Fee::get_cart_amount();
 
 			if ( $priority_fee <= 0 ) {
 				return $rates;
@@ -387,7 +387,7 @@ class Frontend_Shipping {
 	 * @return float Priority fee amount
 	 */
 	public function get_priority_fee(): float {
-		return floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		return Core_Fee::get_cart_amount();
 	}
 
 	/**

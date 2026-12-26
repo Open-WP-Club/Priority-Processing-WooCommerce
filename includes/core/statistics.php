@@ -84,6 +84,10 @@ class Core_Statistics {
 			'priority_percentage'        => 0.0,
 			'average_priority_fee'       => 0.0,
 			'total_orders'               => 0,
+			'month_priority_revenue'     => 0.0,
+			'priority_rate_30d'          => 0.0,
+			'avg_priority_hours'         => null,
+			'avg_standard_hours'         => null,
 			'last_updated'               => current_time( 'mysql' ),
 		];
 
@@ -97,21 +101,27 @@ class Core_Statistics {
 
 		$stats['total_priority_orders'] = $this->count_orders( $priority_base );
 
+		// Period boundaries are store-local midnights, passed as UTC timestamps
+		// (WC treats bare dates as site-local, but gmdate() produced UTC dates,
+		// shifting "today" by the store's offset).
+		$today = new DateTimeImmutable( 'today', wp_timezone() );
+
 		$stats['today_priority_orders'] = $this->count_orders( array_merge( $priority_base, [
-			'date_created' => '>=' . gmdate( 'Y-m-d' ),
+			'date_created' => '>=' . $today->getTimestamp(),
 		] ) );
 
 		$stats['this_week_priority_orders'] = $this->count_orders( array_merge( $priority_base, [
-			'date_created' => '>=' . gmdate( 'Y-m-d', strtotime( 'monday this week' ) ),
+			'date_created' => '>=' . $today->modify( 'monday this week' )->getTimestamp(),
 		] ) );
 
 		$stats['this_month_priority_orders'] = $this->count_orders( array_merge( $priority_base, [
-			'date_created' => '>=' . gmdate( 'Y-m-01' ),
+			'date_created' => '>=' . $today->modify( 'first day of this month' )->getTimestamp(),
 		] ) );
 
 		$stats['total_orders'] = $this->count_orders( [ 'status' => $all_statuses ] );
 
 		$stats = $this->calculate_priority_revenue( $stats );
+		$stats = $this->calculate_performance_stats( $stats, $today );
 
 		wpp_log( 'Statistics calculation completed - Total Priority Orders: ' . $stats['total_priority_orders'] );
 
@@ -184,6 +194,129 @@ class Core_Statistics {
 	}
 
 	/**
+	 * Orders sampled per group when averaging completion times.
+	 */
+	private const COMPLETION_SAMPLE = 500;
+
+	/**
+	 * Fee revenue this month, priority rate over 30 days and average time to completion
+	 *
+	 * @param array<string, mixed> $stats Stats so far.
+	 * @param DateTimeImmutable    $today Store-local midnight today.
+	 * @return array<string, mixed>
+	 */
+	private function calculate_performance_stats( array $stats, DateTimeImmutable $today ): array {
+		try {
+			$since_30d    = $today->modify( '-30 days' )->getTimestamp();
+			$all_statuses = array_keys( wc_get_order_statuses() );
+
+			$recent_all      = $this->count_orders( [ 'status' => $all_statuses, 'date_created' => '>=' . $since_30d ] );
+			$recent_priority = $this->count_orders( [
+				'status'     => $all_statuses,
+				'meta_key'   => '_priority_processing',
+				'meta_value' => 'yes',
+				'date_created' => '>=' . $since_30d,
+			] );
+			$stats['priority_rate_30d'] = $recent_all > 0 ? round( $recent_priority / $recent_all * 100, 1 ) : 0.0;
+
+			$stats['month_priority_revenue'] = $this->sum_priority_fees( [
+				'meta_key'     => '_priority_processing',
+				'meta_value'   => 'yes',
+				'status'       => [ 'completed', 'processing', 'on-hold', 'pending' ],
+				'date_created' => '>=' . $today->modify( 'first day of this month' )->getTimestamp(),
+			] );
+
+			$completed = [
+				'status'         => [ 'completed' ],
+				'date_completed' => '>=' . $since_30d,
+				'limit'          => self::COMPLETION_SAMPLE,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			];
+			$stats['avg_priority_hours'] = self::average_completion_hours( wc_get_orders( array_merge( $completed, [
+				'meta_key'   => '_priority_processing',
+				'meta_value' => 'yes',
+			] ) ) );
+			$stats['avg_standard_hours'] = self::average_completion_hours( wc_get_orders( array_merge( $completed, [
+				'meta_query' => [
+					[
+						'key'     => '_priority_processing',
+						'compare' => 'NOT EXISTS',
+					],
+				],
+			] ) ) );
+		} catch ( Exception $e ) {
+			wpp_log( 'Error calculating performance statistics: ' . $e->getMessage() );
+		}
+
+		return $stats;
+	}
+
+	/**
+	 * Sum the priority fees of all orders matching the query (batches of 100)
+	 *
+	 * @param array<string, mixed> $args wc_get_orders() arguments.
+	 */
+	private function sum_priority_fees( array $args ): float {
+		$fee_label = (string) get_option( 'wpp_fee_label', 'Priority Processing & Express Shipping' );
+		$total     = 0.0;
+		$page      = 1;
+
+		do {
+			$result = wc_get_orders( array_merge( $args, [ 'limit' => 100, 'paginate' => true, 'paged' => $page ] ) );
+			foreach ( $result->orders as $order ) {
+				$stored = $order->get_meta( '_priority_fee_amount' );
+				if ( '' !== $stored && is_numeric( $stored ) ) {
+					$total += max( 0.0, (float) $stored );
+					continue;
+				}
+				foreach ( $order->get_fees() as $fee ) {
+					if ( Frontend_Fees::is_priority_fee( $fee, $fee_label ) ) {
+						$total += (float) $fee->get_total();
+					}
+				}
+			}
+			$page++;
+		} while ( $page <= (int) $result->max_num_pages );
+
+		return round( $total, 2 );
+	}
+
+	/**
+	 * Average hours from order creation to completion, or null without data
+	 *
+	 * @param mixed $orders Orders (wc_get_orders() result).
+	 */
+	public static function average_completion_hours( $orders ): ?float {
+		$hours = [];
+		foreach ( is_array( $orders ) ? $orders : [] as $order ) {
+			$created   = $order->get_date_created();
+			$completed = $order->get_date_completed();
+			if ( $created && $completed && $completed->getTimestamp() >= $created->getTimestamp() ) {
+				$hours[] = ( $completed->getTimestamp() - $created->getTimestamp() ) / HOUR_IN_SECONDS;
+			}
+		}
+
+		return $hours ? round( array_sum( $hours ) / count( $hours ), 1 ) : null;
+	}
+
+	/**
+	 * "5.5 h" / "2.1 days" / "–"
+	 */
+	public static function format_hours( $hours ): string {
+		if ( null === $hours || ! is_numeric( $hours ) ) {
+			return '–';
+		}
+		$hours = (float) $hours;
+
+		return $hours >= 48
+			/* translators: %s: number of days */
+			? sprintf( __( '%s days', 'woo-priority' ), number_format_i18n( $hours / 24, 1 ) )
+			/* translators: %s: number of hours */
+			: sprintf( __( '%s h', 'woo-priority' ), number_format_i18n( $hours, 1 ) );
+	}
+
+	/**
 	 * Calculate percentage and average fee from raw totals.
 	 *
 	 * @param array<string, mixed> $stats
@@ -233,6 +366,11 @@ class Core_Statistics {
 			'this_month_priority_orders' => number_format( $stats['this_month_priority_orders'] ),
 			'priority_percentage'        => $stats['priority_percentage'] . '%',
 			'average_priority_fee'       => wc_price( $stats['average_priority_fee'] ),
+			'month_priority_revenue'     => wc_price( $stats['month_priority_revenue'] ?? 0 ),
+			'priority_rate_30d'          => ( $stats['priority_rate_30d'] ?? 0 ) . '%',
+			'avg_priority_hours'         => self::format_hours( $stats['avg_priority_hours'] ?? null ),
+			'avg_standard_hours'         => self::format_hours( $stats['avg_standard_hours'] ?? null ),
+			'overdue_orders'             => number_format( Core_Sla::count_overdue() ),
 			'last_updated'               => gmdate( 'Y-m-d H:i:s', strtotime( $stats['last_updated'] ) ),
 		];
 	}
@@ -253,7 +391,7 @@ class Core_Statistics {
 			$stats     = $this->get_statistics( true );
 			$formatted = $this->get_formatted_statistics( $stats );
 
-			$formatted['last_updated'] = gmdate( 'H:i' );
+			$formatted['last_updated'] = wp_date( 'H:i' );
 
 			wpp_log( 'Statistics refreshed via AJAX' );
 

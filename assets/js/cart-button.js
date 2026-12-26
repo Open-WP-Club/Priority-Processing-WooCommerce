@@ -93,7 +93,12 @@
     button.setAttribute('data-wpp-active', state.is_active ? '1' : '0');
     button.setAttribute('aria-pressed', state.is_active ? 'true' : 'false');
     button.style.cssText = 'width:100%;';
-    const price = !state.is_active && state.fee_amount > 0 ? ' (+' + formatPrice(state.fee_amount, currency) + ')' : '';
+    let price = '';
+    if (!state.is_active && state.fee_amount > 0) {
+      price = ' (+' + formatPrice(state.fee_amount, currency) + ')';
+    } else if (!state.is_active && state.free_label) {
+      price = ' ' + state.free_label;
+    }
     button.textContent = (state.is_active ? '✓ ' + state.remove_label : '⚡ ' + state.add_label) + price;
     wrapper.appendChild(button);
 

@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class WPP_REST_Controller {
 
-	private const NAMESPACE = 'wpp/v1';
+	private const ROUTE_NAMESPACE = 'wpp/v1';
 
 	public function __construct() {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
@@ -37,13 +37,13 @@ class WPP_REST_Controller {
 	 * Register REST routes
 	 */
 	public function register_routes(): void {
-		register_rest_route( self::NAMESPACE, '/stats', [
+		register_rest_route( self::ROUTE_NAMESPACE, '/stats', [
 			'methods'             => WP_REST_Server::READABLE,
 			'callback'            => [ $this, 'get_stats' ],
 			'permission_callback' => [ $this, 'check_permission' ],
 		] );
 
-		register_rest_route( self::NAMESPACE, '/stats/refresh', [
+		register_rest_route( self::ROUTE_NAMESPACE, '/stats/refresh', [
 			'methods'             => WP_REST_Server::CREATABLE,
 			'callback'            => [ $this, 'refresh_stats' ],
 			'permission_callback' => [ $this, 'check_permission' ],

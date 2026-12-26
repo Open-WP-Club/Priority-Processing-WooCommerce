@@ -58,3 +58,6 @@
     font-size: 12px;
   }
 }
+/* Waiting time / SLA (since 1.10.0) */
+#wpp-order-priority-container .wpp-waiting { color: #646970; }
+#wpp-order-priority-container .wpp-overdue { color: #d63638; font-weight: 600; }

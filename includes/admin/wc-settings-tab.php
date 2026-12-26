@@ -92,6 +92,9 @@ class Admin_WC_Settings_Tab {
 	public static function get_sections(): array {
 		return [
 			''           => __( 'General', 'woo-priority' ),
+			'pricing'    => __( 'Fee Rules', 'woo-priority' ),
+			'schedule'   => __( 'Schedule', 'woo-priority' ),
+			'orders'     => __( 'Order Handling', 'woo-priority' ),
 			'access'     => __( 'Access', 'woo-priority' ),
 			'display'    => __( 'Display', 'woo-priority' ),
 			'messages'   => __( 'Messages', 'woo-priority' ),
@@ -107,6 +110,12 @@ class Admin_WC_Settings_Tab {
 	 */
 	public static function get_fields( string $section = '' ): array {
 		switch ( $section ) {
+			case 'pricing':
+				return self::pricing_fields();
+			case 'schedule':
+				return self::schedule_fields();
+			case 'orders':
+				return self::orders_fields();
 			case 'access':
 				return self::access_fields();
 			case 'display':
@@ -144,7 +153,7 @@ class Admin_WC_Settings_Tab {
 				'id'                => 'wpp_fee_amount',
 				'type'              => 'number',
 				'default'           => '5.00',
-				'desc_tip'          => __( 'Amount to charge for priority processing and express shipping', 'woo-priority' ),
+				'desc_tip'          => __( 'Amount to charge for priority processing and express shipping. Used when the fee type (Fee Rules) is a fixed amount.', 'woo-priority' ),
 				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
 			],
 			[
@@ -180,6 +189,211 @@ class Admin_WC_Settings_Tab {
 			[
 				'type' => 'sectionend',
 				'id'   => 'wpp_section_general',
+			],
+		];
+	}
+
+	/**
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function pricing_fields(): array {
+		$roles      = class_exists( 'Core_Permissions' ) ? Core_Permissions::get_available_user_roles() : [];
+		$categories = [];
+		if ( function_exists( 'get_terms' ) ) {
+			$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false ] );
+			if ( is_array( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$categories[ (string) $term->term_id ] = $term->name;
+				}
+			}
+		}
+
+		return [
+			[
+				'title' => __( 'Fee Rules', 'woo-priority' ),
+				'type'  => 'title',
+				'desc'  => __( 'How much priority processing costs, when it is free and which products cannot get it. Coupons get a "Free priority processing" checkbox and products an "Exclude from priority processing" checkbox on their General tab.', 'woo-priority' ),
+				'id'    => 'wpp_section_pricing',
+			],
+			[
+				'title'   => __( 'Fee Type', 'woo-priority' ),
+				'id'      => 'wpp_fee_type',
+				'type'    => 'select',
+				'default' => 'fixed',
+				'options' => [
+					'fixed'   => __( 'Fixed amount (General > Additional Fee)', 'woo-priority' ),
+					'percent' => __( 'Percentage of the products subtotal', 'woo-priority' ),
+				],
+			],
+			[
+				'title'             => __( 'Percentage', 'woo-priority' ),
+				'id'                => 'wpp_fee_percent',
+				'type'              => 'number',
+				'default'           => '0',
+				'desc_tip'          => __( 'Percent of the products subtotal charged when the fee type is a percentage.', 'woo-priority' ),
+				'custom_attributes' => [ 'step' => '0.01', 'min' => '0', 'max' => '100' ],
+			],
+			[
+				'title'             => __( 'Minimum Fee', 'woo-priority' ),
+				'id'                => 'wpp_fee_min',
+				'type'              => 'number',
+				'default'           => '0',
+				'desc_tip'          => __( 'Lowest percentage fee. Set to 0 for no minimum.', 'woo-priority' ),
+				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+			],
+			[
+				'title'             => __( 'Maximum Fee', 'woo-priority' ),
+				'id'                => 'wpp_fee_max',
+				'type'              => 'number',
+				'default'           => '0',
+				'desc_tip'          => __( 'Highest percentage fee. Set to 0 for no maximum.', 'woo-priority' ),
+				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+			],
+			[
+				'title'             => __( 'Free Above Subtotal', 'woo-priority' ),
+				'id'                => 'wpp_free_threshold',
+				'type'              => 'number',
+				'default'           => '0',
+				'desc'              => __( 'Priority processing is free when the products subtotal reaches this amount. Customers below it see a hint. Set to 0 to disable.', 'woo-priority' ),
+				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+			],
+			[
+				'title'    => __( 'Free for Roles', 'woo-priority' ),
+				'id'       => 'wpp_free_roles',
+				'type'     => 'multiselect',
+				'class'    => 'wc-enhanced-select',
+				'css'      => 'min-width: 350px;',
+				'default'  => [],
+				'options'  => $roles,
+				'desc'     => __( 'Logged-in customers with one of these roles get priority processing for free (for example wholesale or VIP roles).', 'woo-priority' ),
+				'desc_tip' => false,
+			],
+			[
+				'title'    => __( 'Excluded Categories', 'woo-priority' ),
+				'id'       => 'wpp_excluded_categories',
+				'type'     => 'multiselect',
+				'class'    => 'wc-enhanced-select',
+				'css'      => 'min-width: 350px;',
+				'default'  => [],
+				'options'  => $categories,
+				'desc'     => __( 'The priority option is hidden when the cart holds a product from one of these categories (subcategories included), e.g. pre-orders or made-to-order items.', 'woo-priority' ),
+				'desc_tip' => false,
+			],
+			[
+				'title'    => __( 'Fee Tax Status', 'woo-priority' ),
+				'id'       => 'wpp_fee_tax_status',
+				'type'     => 'select',
+				'default'  => 'taxable',
+				'options'  => [
+					'taxable' => __( 'Taxable', 'woo-priority' ),
+					'none'    => __( 'Not taxable', 'woo-priority' ),
+				],
+				'desc_tip' => __( 'Whether tax is added to the priority fee. Applies when taxes are enabled in WooCommerce.', 'woo-priority' ),
+			],
+			[
+				'title'    => __( 'Fee Tax Class', 'woo-priority' ),
+				'id'       => 'wpp_fee_tax_class',
+				'type'     => 'select',
+				'default'  => '',
+				'options'  => class_exists( 'Core_Fee' ) ? Core_Fee::get_tax_class_options() : [ '' => __( 'Standard', 'woo-priority' ) ],
+				'desc_tip' => __( 'Tax rate used for a taxable priority fee.', 'woo-priority' ),
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'wpp_section_pricing',
+			],
+		];
+	}
+
+	/**
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function schedule_fields(): array {
+		return [
+			[
+				'title' => __( 'Schedule', 'woo-priority' ),
+				'type'  => 'title',
+				'desc'  => __( 'Days on which orders are dispatched. Orders placed after the same-day cutoff (General), on a day off or on a holiday ship on the next working day.', 'woo-priority' ),
+				'id'    => 'wpp_section_schedule',
+			],
+			[
+				'title'    => __( 'Working Days', 'woo-priority' ),
+				'id'       => 'wpp_working_days',
+				'type'     => 'multiselect',
+				'class'    => 'wc-enhanced-select',
+				'css'      => 'min-width: 350px;',
+				'default'  => Core_Schedule::ALL_DAYS,
+				'options'  => Core_Schedule::get_weekday_options(),
+				'desc'     => __( 'Leave empty to treat every day as a working day.', 'woo-priority' ),
+				'desc_tip' => false,
+			],
+			[
+				'title'       => __( 'Holidays', 'woo-priority' ),
+				'id'          => 'wpp_holidays',
+				'type'        => 'textarea',
+				'css'         => 'min-width: 350px; height: 110px;',
+				'default'     => '',
+				'placeholder' => "12-25
+2027-04-30",
+				'desc'        => __( 'One date per line: YYYY-MM-DD for a single day or MM-DD for a holiday every year.', 'woo-priority' ),
+				'desc_tip'    => false,
+			],
+			[
+				'title'   => __( 'Show Dispatch Date', 'woo-priority' ),
+				'id'      => 'wpp_dispatch_date_enabled',
+				'type'    => 'wpp_toggle',
+				'default' => '0',
+				'desc'    => __( 'Show the estimated dispatch date for priority orders at checkout and on the thank-you page', 'woo-priority' ),
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'wpp_section_schedule',
+			],
+		];
+	}
+
+	/**
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function orders_fields(): array {
+		return [
+			[
+				'title' => __( 'Order Handling', 'woo-priority' ),
+				'type'  => 'title',
+				'id'    => 'wpp_section_orders',
+			],
+			[
+				'title'             => __( 'Handling Time Goal (hours)', 'woo-priority' ),
+				'id'                => 'wpp_sla_hours',
+				'type'              => 'number',
+				'default'           => '0',
+				'desc'              => __( 'Priority orders still Processing or On hold after this many hours are flagged as overdue on the orders list, with a warning in the admin. Set to 0 to disable.', 'woo-priority' ),
+				'custom_attributes' => [ 'step' => '1', 'min' => '0' ],
+			],
+			[
+				'title'   => __( 'Open Priority Orders First', 'woo-priority' ),
+				'id'      => 'wpp_sort_priority_first',
+				'type'    => 'wpp_toggle',
+				'default' => '0',
+				'desc'    => __( 'List Processing and On hold priority orders at the top of the orders list (unless you sort by a column)', 'woo-priority' ),
+			],
+			[
+				'title'   => __( 'Refund Fee on Removal', 'woo-priority' ),
+				'id'      => 'wpp_refund_on_remove',
+				'type'    => 'wpp_toggle',
+				'default' => '0',
+				'desc'    => __( 'When you remove priority from a paid order, refund the fee (through the payment gateway when it supports refunds) instead of only deleting the fee line', 'woo-priority' ),
+			],
+			[
+				'title'   => __( 'Upgrade After Purchase', 'woo-priority' ),
+				'id'      => 'wpp_upgrade_enabled',
+				'type'    => 'wpp_toggle',
+				'default' => '0',
+				'desc'    => __( 'Let logged-in customers add priority to a Processing or On hold order from My Account. They pay the fee as a separate small order.', 'woo-priority' ),
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'wpp_section_orders',
 			],
 		];
 	}
@@ -423,6 +637,22 @@ class Admin_WC_Settings_Tab {
 			'wpp_product_message_threshold' => 'sanitize_amount',
 			'wpp_daily_limit'               => 'sanitize_daily_limit',
 			'wpp_cutoff_time'               => 'sanitize_cutoff_time',
+			'wpp_fee_type'                  => 'sanitize_fee_type',
+			'wpp_fee_percent'               => 'sanitize_percent',
+			'wpp_fee_min'                   => 'sanitize_amount',
+			'wpp_fee_max'                   => 'sanitize_amount',
+			'wpp_free_threshold'            => 'sanitize_amount',
+			'wpp_free_roles'                => 'sanitize_optional_roles',
+			'wpp_fee_tax_status'            => 'sanitize_tax_status',
+			'wpp_fee_tax_class'             => 'sanitize_tax_class',
+			'wpp_excluded_categories'       => 'sanitize_id_list',
+			'wpp_working_days'              => 'sanitize_weekdays',
+			'wpp_holidays'                  => 'sanitize_holidays',
+			'wpp_dispatch_date_enabled'     => 'sanitize_flag',
+			'wpp_sla_hours'                 => 'sanitize_hours',
+			'wpp_sort_priority_first'       => 'sanitize_flag',
+			'wpp_refund_on_remove'          => 'sanitize_flag',
+			'wpp_upgrade_enabled'           => 'sanitize_flag',
 			'wpp_allowed_user_roles'        => 'sanitize_user_roles',
 			'wpp_cart_messages'             => 'sanitize_messages',
 			'wpp_product_messages'          => 'sanitize_messages',

@@ -3,9 +3,9 @@
 # This file is distributed under the same license as the WooCommerce Priority Processing plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Priority Processing 1.9.2\n"
+"Project-Id-Version: WooCommerce Priority Processing 1.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-priority\n"
-"POT-Creation-Date: 2026-10-28T19:42:07+00:00\n"
+"POT-Creation-Date: 2026-12-26T08:47:05+00:00\n"
 "PO-Revision-Date: 2026-10-28 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Bulgarian\n"
@@ -17,28 +17,27 @@ msgstr ""
 "X-Generator: Manual\n"
 
 #. Plugin Name of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:3
 msgid "WooCommerce Priority Processing"
 msgstr "WooCommerce Priority Processing"
 
 #. Description of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:5
 msgid "Add priority processing and express shipping option at checkout"
-msgstr ""
-"Добавя опция за приоритетна обработка и експресна доставка при поръчка"
+msgstr "Добавя опция за приоритетна обработка и експресна доставка при поръчка"
 
 #. Author of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:7
 msgid "OpenWPClub.com"
 msgstr "OpenWPClub.com"
 
 #. Author URI of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:8
 msgid "https://openwpclub.com"
 msgstr "https://openwpclub.com"
 
 #: includes/admin/class-wc-settings-priority.php:20
-#: includes/core/orders.php:49
+#: includes/admin/order-list.php:321 includes/core/orders.php:49
 msgid "Priority Processing"
 msgstr "Priority Processing"
 
@@ -56,12 +55,8 @@ msgid "Refresh Stats"
 msgstr "Обнови статистиката"
 
 #: includes/admin/dashboard.php:53
-msgid ""
-"Statistics are cached for 24 hours to improve performance. Click \"Refresh "
-"Stats\" to get the latest data."
-msgstr ""
-"Статистиката се кешира за 24 часа за по-добра производителност. Натиснете "
-"„Обнови статистиката“, за да получите най-новите данни."
+msgid "Statistics are cached for 24 hours to improve performance. Click \"Refresh Stats\" to get the latest data."
+msgstr "Статистиката се кешира за 24 часа за по-добра производителност. Натиснете „Обнови статистиката“, за да получите най-новите данни."
 
 #: includes/admin/dashboard.php:67
 msgid "Total Priority Orders"
@@ -92,6 +87,26 @@ msgid "This Month"
 msgstr "Този месец"
 
 #: includes/admin/dashboard.php:109
+msgid "Fee Revenue This Month"
+msgstr "Приход от такси този месец"
+
+#: includes/admin/dashboard.php:115
+msgid "Priority Rate (30 days)"
+msgstr "Дял приоритетни (30 дни)"
+
+#: includes/admin/dashboard.php:121
+msgid "Avg. Time to Complete: Priority (30 days)"
+msgstr "Средно време до завършване: приоритетни (30 дни)"
+
+#: includes/admin/dashboard.php:127
+msgid "Avg. Time to Complete: Standard (30 days)"
+msgstr "Средно време до завършване: стандартни (30 дни)"
+
+#: includes/admin/dashboard.php:133
+msgid "Overdue Priority Orders"
+msgstr "Закъснели приоритетни поръчки"
+
+#: includes/admin/dashboard.php:139
 msgid "Last Updated"
 msgstr "Последно обновяване"
 
@@ -119,315 +134,438 @@ msgstr "Обновяване…"
 msgid "Failed to refresh statistics. Please try again."
 msgstr "Неуспешно обновяване на статистиката. Опитайте отново."
 
-#: includes/admin/order-list.php:76
+#: includes/admin/order-list.php:88
 msgid "Priority: All"
 msgstr "Приоритет: всички"
 
-#: includes/admin/order-list.php:77
+#: includes/admin/order-list.php:89
 msgid "Priority only"
 msgstr "Само приоритетни"
 
-#: includes/admin/order-list.php:78
+#: includes/admin/order-list.php:90
 msgid "Not priority"
 msgstr "Неприоритетни"
 
-#: includes/admin/order-list.php:186
+#: includes/admin/order-list.php:93
+msgid "Overdue priority"
+msgstr "Закъснели приоритетни"
+
+#: includes/admin/order-list.php:302 includes/admin/order-list.php:306
+msgid "Priority"
+msgstr "Приоритет"
+
+#: includes/admin/order-list.php:364
 msgid "Mark as priority"
 msgstr "Маркирай като приоритетни"
 
-#: includes/admin/order-list.php:187
+#: includes/admin/order-list.php:365
 msgid "Remove priority"
 msgstr "Премахни приоритета"
 
-#: includes/admin/order-list.php:251
-msgid ""
-"No orders were changed. The selected orders already have priority or cannot "
-"be modified."
-msgstr ""
-"Няма променени поръчки. Избраните поръчки вече са приоритетни или не могат "
-"да бъдат променяни."
+#: includes/admin/order-list.php:429
+msgid "No orders were changed. The selected orders already have priority or cannot be modified."
+msgstr "Няма променени поръчки. Избраните поръчки вече са приоритетни или не могат да бъдат променяни."
 
 #. translators: %d: number of orders
-#: includes/admin/order-list.php:255
+#: includes/admin/order-list.php:433
 #, php-format
 msgid "%d order marked as priority."
 msgid_plural "%d orders marked as priority."
 msgstr[0] "%d поръчка е маркирана като приоритетна."
 msgstr[1] "%d поръчки са маркирани като приоритетни."
 
-#: includes/admin/order-list.php:263
-msgid ""
-"No orders were changed. The selected orders do not have priority or cannot "
-"be modified."
-msgstr ""
-"Няма променени поръчки. Избраните поръчки не са приоритетни или не могат да "
-"бъдат променяни."
+#: includes/admin/order-list.php:441
+msgid "No orders were changed. The selected orders do not have priority or cannot be modified."
+msgstr "Няма променени поръчки. Избраните поръчки не са приоритетни или не могат да бъдат променяни."
 
 #. translators: %d: number of orders
-#: includes/admin/order-list.php:267
+#: includes/admin/order-list.php:445
 #, php-format
 msgid "Priority removed from %d order."
 msgid_plural "Priority removed from %d orders."
 msgstr[0] "Приоритетът е премахнат от %d поръчка."
 msgstr[1] "Приоритетът е премахнат от %d поръчки."
 
-#: includes/admin/wc-settings-tab.php:94
-#: includes/admin/wc-settings-tab.php:131
+#: includes/admin/wc-settings-tab.php:94 includes/admin/wc-settings-tab.php:140
 msgid "General"
 msgstr "Общи"
 
-#: includes/admin/wc-settings-tab.php:95
-#: includes/admin/wc-settings-tab.php:195
+#: includes/admin/wc-settings-tab.php:95 includes/admin/wc-settings-tab.php:213
+msgid "Fee Rules"
+msgstr "Правила за таксата"
+
+#: includes/admin/wc-settings-tab.php:96 includes/admin/wc-settings-tab.php:295
+msgid "Schedule"
+msgstr "График"
+
+#: includes/admin/wc-settings-tab.php:97 includes/admin/wc-settings-tab.php:342
+msgid "Order Handling"
+msgstr "Обработка на поръчки"
+
+#: includes/admin/wc-settings-tab.php:98 includes/admin/wc-settings-tab.php:390
 msgid "Access"
 msgstr "Достъп"
 
-#: includes/admin/wc-settings-tab.php:96
-#: includes/admin/wc-settings-tab.php:234
-#: includes/admin/wc-settings-tab.php:317
+#: includes/admin/wc-settings-tab.php:99 includes/admin/wc-settings-tab.php:429
+#: includes/admin/wc-settings-tab.php:512
 msgid "Display"
 msgstr "Показване"
 
-#: includes/admin/wc-settings-tab.php:97
+#: includes/admin/wc-settings-tab.php:100
 msgid "Messages"
 msgstr "Съобщения"
 
-#: includes/admin/wc-settings-tab.php:98
-#: includes/admin/wc-settings-tab.php:355
+#: includes/admin/wc-settings-tab.php:101
+#: includes/admin/wc-settings-tab.php:550
 msgid "Customer Account Badge"
 msgstr "Значка в профила на клиента"
 
-#: includes/admin/wc-settings-tab.php:99
+#: includes/admin/wc-settings-tab.php:102
 msgid "Statistics"
 msgstr "Статистика"
 
-#: includes/admin/wc-settings-tab.php:136
+#: includes/admin/wc-settings-tab.php:145
 msgid "Enable Feature"
 msgstr "Включи функцията"
 
-#: includes/admin/wc-settings-tab.php:140
+#: includes/admin/wc-settings-tab.php:149
 msgid "Enable or disable the priority processing option at checkout"
-msgstr ""
-"Включване или изключване на опцията за приоритетна обработка при поръчка"
+msgstr "Включване или изключване на опцията за приоритетна обработка при поръчка"
 
-#: includes/admin/wc-settings-tab.php:143
+#: includes/admin/wc-settings-tab.php:152
 msgid "Additional Fee"
 msgstr "Допълнителна такса"
 
-#: includes/admin/wc-settings-tab.php:147
-msgid "Amount to charge for priority processing and express shipping"
-msgstr "Сума за приоритетна обработка и експресна доставка"
+#: includes/admin/wc-settings-tab.php:156
+msgid "Amount to charge for priority processing and express shipping. Used when the fee type (Fee Rules) is a fixed amount."
+msgstr "Сума за приоритетна обработка и експресна доставка. Използва се, когато видът на таксата (Правила за таксата) е фиксирана сума."
 
-#: includes/admin/wc-settings-tab.php:151
+#: includes/admin/wc-settings-tab.php:160
 msgid "Fee Label"
 msgstr "Име на таксата"
 
-#: includes/admin/wc-settings-tab.php:155
+#: includes/admin/wc-settings-tab.php:164
 msgid "How the fee appears in cart totals and order summaries"
-msgstr ""
-"Как се показва таксата в сумите на количката и в обобщението на поръчката"
+msgstr "Как се показва таксата в сумите на количката и в обобщението на поръчката"
 
-#: includes/admin/wc-settings-tab.php:158
+#: includes/admin/wc-settings-tab.php:167
 msgid "Minimum Order Amount"
 msgstr "Минимална сума на поръчката"
 
-#: includes/admin/wc-settings-tab.php:162
-msgid ""
-"Minimum cart subtotal required to show the priority option. Set to 0 to "
-"disable."
-msgstr ""
-"Минимална междинна сума в количката, за да се покаже опцията. Задайте 0, за "
-"да изключите."
+#: includes/admin/wc-settings-tab.php:171
+msgid "Minimum cart subtotal required to show the priority option. Set to 0 to disable."
+msgstr "Минимална междинна сума в количката, за да се покаже опцията. Задайте 0, за да изключите."
 
-#: includes/admin/wc-settings-tab.php:166
+#: includes/admin/wc-settings-tab.php:175
 msgid "Daily Limit"
 msgstr "Дневен лимит"
 
-#: includes/admin/wc-settings-tab.php:170
-msgid ""
-"Maximum number of priority orders per day. Once reached, the option is "
-"hidden or disabled for customers. Set to 0 for unlimited."
-msgstr ""
-"Максимален брой приоритетни поръчки на ден. При достигане опцията се скрива "
-"или изключва за клиентите. Задайте 0 за неограничен брой."
+#: includes/admin/wc-settings-tab.php:179
+msgid "Maximum number of priority orders per day. Once reached, the option is hidden or disabled for customers. Set to 0 for unlimited."
+msgstr "Максимален брой приоритетни поръчки на ден. При достигане опцията се скрива или изключва за клиентите. Задайте 0 за неограничен брой."
 
-#: includes/admin/wc-settings-tab.php:174
+#: includes/admin/wc-settings-tab.php:183
 msgid "Same-Day Cutoff Time"
 msgstr "Краен час за доставка в същия ден"
 
-#: includes/admin/wc-settings-tab.php:178
-msgid ""
-"Show a live countdown at checkout until this time (store timezone). Leave "
-"empty to disable."
-msgstr ""
-"Показва обратно броене при поръчка до този час (часова зона на магазина). "
-"Оставете празно, за да изключите."
+#: includes/admin/wc-settings-tab.php:187
+msgid "Show a live countdown at checkout until this time (store timezone). Leave empty to disable."
+msgstr "Показва обратно броене при поръчка до този час (часова зона на магазина). Оставете празно, за да изключите."
 
-#: includes/admin/wc-settings-tab.php:200
+#: includes/admin/wc-settings-tab.php:215
+msgid "How much priority processing costs, when it is free and which products cannot get it. Coupons get a \"Free priority processing\" checkbox and products an \"Exclude from priority processing\" checkbox on their General tab."
+msgstr "Колко струва приоритетната обработка, кога е безплатна и кои продукти не могат да я получат. Купоните получават отметка „Безплатна приоритетна обработка“, а продуктите – „Без приоритетна обработка“ в раздел „Общи“."
+
+#: includes/admin/wc-settings-tab.php:219
+msgid "Fee Type"
+msgstr "Вид на таксата"
+
+#: includes/admin/wc-settings-tab.php:224
+msgid "Fixed amount (General > Additional Fee)"
+msgstr "Фиксирана сума (Общи > Допълнителна такса)"
+
+#: includes/admin/wc-settings-tab.php:225
+msgid "Percentage of the products subtotal"
+msgstr "Процент от междинната сума на продуктите"
+
+#: includes/admin/wc-settings-tab.php:229
+msgid "Percentage"
+msgstr "Процент"
+
+#: includes/admin/wc-settings-tab.php:233
+msgid "Percent of the products subtotal charged when the fee type is a percentage."
+msgstr "Процент от междинната сума на продуктите, когато видът на таксата е процент."
+
+#: includes/admin/wc-settings-tab.php:237
+msgid "Minimum Fee"
+msgstr "Минимална такса"
+
+#: includes/admin/wc-settings-tab.php:241
+msgid "Lowest percentage fee. Set to 0 for no minimum."
+msgstr "Най-ниската процентна такса. 0 означава без минимум."
+
+#: includes/admin/wc-settings-tab.php:245
+msgid "Maximum Fee"
+msgstr "Максимална такса"
+
+#: includes/admin/wc-settings-tab.php:249
+msgid "Highest percentage fee. Set to 0 for no maximum."
+msgstr "Най-високата процентна такса. 0 означава без максимум."
+
+#: includes/admin/wc-settings-tab.php:253
+msgid "Free Above Subtotal"
+msgstr "Безплатно над сума"
+
+#: includes/admin/wc-settings-tab.php:257
+msgid "Priority processing is free when the products subtotal reaches this amount. Customers below it see a hint. Set to 0 to disable."
+msgstr "Приоритетната обработка е безплатна, когато междинната сума на продуктите достигне тази стойност. Клиентите под нея виждат подсказка. 0 изключва правилото."
+
+#: includes/admin/wc-settings-tab.php:261
+msgid "Free for Roles"
+msgstr "Безплатно за роли"
+
+#: includes/admin/wc-settings-tab.php:268
+msgid "Logged-in customers with one of these roles get priority processing for free (for example wholesale or VIP roles)."
+msgstr "Влезлите клиенти с някоя от тези роли получават приоритетна обработка безплатно (например търговци на едро или VIP клиенти)."
+
+#: includes/admin/wc-settings-tab.php:272
+msgid "Excluded Categories"
+msgstr "Изключени категории"
+
+#: includes/admin/wc-settings-tab.php:279
+msgid "The priority option is hidden when the cart holds a product from one of these categories (subcategories included), e.g. pre-orders or made-to-order items."
+msgstr "Опцията за приоритет се скрива, когато в количката има продукт от някоя от тези категории (включително подкатегориите), например предварителни поръчки или продукти по поръчка."
+
+#: includes/admin/wc-settings-tab.php:297
+msgid "Days on which orders are dispatched. Orders placed after the same-day cutoff (General), on a day off or on a holiday ship on the next working day."
+msgstr "Дни, в които поръчките се изпращат. Поръчки след крайния час (Общи), в почивен ден или на празник се изпращат в следващия работен ден."
+
+#: includes/admin/wc-settings-tab.php:301
+msgid "Working Days"
+msgstr "Работни дни"
+
+#: includes/admin/wc-settings-tab.php:308
+msgid "Leave empty to treat every day as a working day."
+msgstr "Оставете празно, ако всеки ден е работен."
+
+#: includes/admin/wc-settings-tab.php:312
+msgid "Holidays"
+msgstr "Празници"
+
+#: includes/admin/wc-settings-tab.php:319
+msgid "One date per line: YYYY-MM-DD for a single day or MM-DD for a holiday every year."
+msgstr "По една дата на ред: ГГГГ-ММ-ДД за конкретен ден или ММ-ДД за празник всяка година."
+
+#: includes/admin/wc-settings-tab.php:323
+msgid "Show Dispatch Date"
+msgstr "Показвай дата на изпращане"
+
+#: includes/admin/wc-settings-tab.php:327
+msgid "Show the estimated dispatch date for priority orders at checkout and on the thank-you page"
+msgstr "Показвай очакваната дата на изпращане на приоритетните поръчки при плащане и на страницата за благодарност"
+
+#: includes/admin/wc-settings-tab.php:347
+msgid "Handling Time Goal (hours)"
+msgstr "Целево време за обработка (часове)"
+
+#: includes/admin/wc-settings-tab.php:351
+msgid "Priority orders still Processing or On hold after this many hours are flagged as overdue on the orders list, with a warning in the admin. Set to 0 to disable."
+msgstr "Приоритетни поръчки, които са все още „Обработва се“ или „Задържана“ след толкова часа, се отбелязват като закъснели в списъка с поръчки и в админа се показва предупреждение. 0 изключва проследяването."
+
+#: includes/admin/wc-settings-tab.php:355
+msgid "Open Priority Orders First"
+msgstr "Отворените приоритетни поръчки първи"
+
+#: includes/admin/wc-settings-tab.php:359
+msgid "List Processing and On hold priority orders at the top of the orders list (unless you sort by a column)"
+msgstr "Показвай приоритетните поръчки със статус „Обработва се“ и „Задържана“ най-горе в списъка (освен ако сортирате по колона)"
+
+#: includes/admin/wc-settings-tab.php:362
+msgid "Refund Fee on Removal"
+msgstr "Възстановяване на таксата при премахване"
+
+#: includes/admin/wc-settings-tab.php:366
+msgid "When you remove priority from a paid order, refund the fee (through the payment gateway when it supports refunds) instead of only deleting the fee line"
+msgstr "При премахване на приоритета от платена поръчка таксата се възстановява (през платежния метод, ако го поддържа), вместо само да се изтрие редът с таксата"
+
+#: includes/admin/wc-settings-tab.php:369
+msgid "Upgrade After Purchase"
+msgstr "Добавяне след покупка"
+
+#: includes/admin/wc-settings-tab.php:373
+msgid "Let logged-in customers add priority to a Processing or On hold order from My Account. They pay the fee as a separate small order."
+msgstr "Позволи на влезлите клиенти да добавят приоритет към поръчка със статус „Обработва се“ или „Задържана“ от „Моят профил“. Таксата се плаща като отделна малка поръчка."
+
+#: includes/admin/wc-settings-tab.php:395
 msgid "Allowed User Roles"
 msgstr "Позволени потребителски роли"
 
-#: includes/admin/wc-settings-tab.php:207
-msgid ""
-"Select which user roles can access the priority processing option. Shop "
-"Managers and Administrators always have access."
-msgstr ""
-"Изберете кои потребителски роли имат достъп до опцията за приоритетна "
-"обработка. Мениджърите на магазина и администраторите винаги имат достъп."
+#: includes/admin/wc-settings-tab.php:402
+msgid "Select which user roles can access the priority processing option. Shop Managers and Administrators always have access."
+msgstr "Изберете кои потребителски роли имат достъп до опцията за приоритетна обработка. Мениджърите на магазина и администраторите винаги имат достъп."
 
-#: includes/admin/wc-settings-tab.php:211
+#: includes/admin/wc-settings-tab.php:406
 msgid "Guest Access"
 msgstr "Достъп за гости"
 
-#: includes/admin/wc-settings-tab.php:215
-msgid ""
-"Allow non-logged-in users (guests) to access priority processing option"
-msgstr ""
-"Разрешава на нелогнати потребители (гости) достъп до опцията за приоритетна "
-"обработка"
+#: includes/admin/wc-settings-tab.php:410
+msgid "Allow non-logged-in users (guests) to access priority processing option"
+msgstr "Разрешава на нелогнати потребители (гости) достъп до опцията за приоритетна обработка"
 
-#: includes/admin/wc-settings-tab.php:218
+#: includes/admin/wc-settings-tab.php:413
 msgid "Current Access"
 msgstr "Текущ достъп"
 
-#: includes/admin/wc-settings-tab.php:239
+#: includes/admin/wc-settings-tab.php:434
 msgid "Section Title"
 msgstr "Заглавие на секцията"
 
-#: includes/admin/wc-settings-tab.php:243
+#: includes/admin/wc-settings-tab.php:438
 msgid "Heading shown above the priority processing option"
 msgstr "Заглавие над опцията за приоритетна обработка"
 
-#: includes/admin/wc-settings-tab.php:246
+#: includes/admin/wc-settings-tab.php:441
 msgid "Checkbox Label"
 msgstr "Текст на отметката"
 
-#: includes/admin/wc-settings-tab.php:251
+#: includes/admin/wc-settings-tab.php:446
 msgid "Text displayed next to the checkbox option"
 msgstr "Текст до отметката"
 
-#: includes/admin/wc-settings-tab.php:254
+#: includes/admin/wc-settings-tab.php:449
 msgid "Help Text"
 msgstr "Помощен текст"
 
-#: includes/admin/wc-settings-tab.php:259
+#: includes/admin/wc-settings-tab.php:454
 msgid "Additional explanation shown below the checkbox"
 msgstr "Допълнително обяснение под отметката"
 
-#: includes/admin/wc-settings-tab.php:262
+#: includes/admin/wc-settings-tab.php:457
 msgid "Cart Page Button"
 msgstr "Бутон в количката"
 
-#: includes/admin/wc-settings-tab.php:266
+#: includes/admin/wc-settings-tab.php:461
 msgid "Show a one-click priority toggle on the cart page"
 msgstr "Показва бутон за приоритет с едно кликване в количката"
 
-#: includes/admin/wc-settings-tab.php:280
+#: includes/admin/wc-settings-tab.php:475
 msgid "Always show"
 msgstr "Показвай винаги"
 
-#: includes/admin/wc-settings-tab.php:281
+#: includes/admin/wc-settings-tab.php:476
 msgid "Only when cart subtotal is at least the threshold"
 msgstr "Само когато междинната сума в количката достигне прага"
 
-#: includes/admin/wc-settings-tab.php:286
+#: includes/admin/wc-settings-tab.php:481
 msgid "Motivational Messages"
 msgstr "Мотивационни съобщения"
 
-#: includes/admin/wc-settings-tab.php:288
-msgid ""
-"Show a randomly picked upsell message on the cart page and on product pages "
-"to nudge shoppers toward Priority Processing. Enable each location once you "
-"have reviewed the wording below."
-msgstr ""
-"Показва случайно избрано съобщение в количката и на страниците на "
-"продуктите, за да насърчи клиентите да изберат Priority Processing. Включете"
-" всяко място, след като прегледате текстовете по-долу."
+#: includes/admin/wc-settings-tab.php:483
+msgid "Show a randomly picked upsell message on the cart page and on product pages to nudge shoppers toward Priority Processing. Enable each location once you have reviewed the wording below."
+msgstr "Показва случайно избрано съобщение в количката и на страниците на продуктите, за да насърчи клиентите да изберат Priority Processing. Включете всяко място, след като прегледате текстовете по-долу."
 
-#: includes/admin/wc-settings-tab.php:295
+#: includes/admin/wc-settings-tab.php:490
 msgid "Cart Page Message"
 msgstr "Съобщение в количката"
 
-#: includes/admin/wc-settings-tab.php:296
+#: includes/admin/wc-settings-tab.php:491
 msgid "Shown under the products table on the cart page."
 msgstr "Показва се над таблицата с продуктите в количката."
 
-#: includes/admin/wc-settings-tab.php:297
+#: includes/admin/wc-settings-tab.php:492
 msgid "Cart Messages"
 msgstr "Съобщения в количката"
 
-#: includes/admin/wc-settings-tab.php:301
+#: includes/admin/wc-settings-tab.php:496
 msgid "Product Page Message"
 msgstr "Съобщение на страницата на продукта"
 
-#: includes/admin/wc-settings-tab.php:302
+#: includes/admin/wc-settings-tab.php:497
 msgid "Shown under the \"Add to cart\" button on single product pages."
-msgstr ""
-"Показва се под бутона „Добави в количката“ на страниците на продуктите."
+msgstr "Показва се под бутона „Добави в количката“ на страниците на продуктите."
 
-#: includes/admin/wc-settings-tab.php:303
+#: includes/admin/wc-settings-tab.php:498
 msgid "Product Messages"
 msgstr "Съобщения на продукта"
 
-#: includes/admin/wc-settings-tab.php:324
+#: includes/admin/wc-settings-tab.php:519
 msgid "Subtotal Threshold"
 msgstr "Праг на междинната сума"
 
-#: includes/admin/wc-settings-tab.php:336
+#: includes/admin/wc-settings-tab.php:531
 msgid "One message per line. A random one is shown on each page load."
 msgstr "По едно съобщение на ред. При всяко зареждане се показва случайно."
 
-#: includes/admin/wc-settings-tab.php:357
-msgid ""
-"Show a confirmation badge on the order details view in My Account, so "
-"customers can see the priority status when they revisit an order later (the "
-"checkout thank-you page already shows its own confirmation message)."
-msgstr ""
-"Показва значка за потвърждение в детайлите на поръчката в „Моят профил“, за "
-"да виждат клиентите приоритетния статус при по-късно разглеждане (страницата"
-" след поръчката вече показва собствено потвърждение)."
+#: includes/admin/wc-settings-tab.php:552
+msgid "Show a confirmation badge on the order details view in My Account, so customers can see the priority status when they revisit an order later (the checkout thank-you page already shows its own confirmation message)."
+msgstr "Показва значка за потвърждение в детайлите на поръчката в „Моят профил“, за да виждат клиентите приоритетния статус при по-късно разглеждане (страницата след поръчката вече показва собствено потвърждение)."
 
-#: includes/admin/wc-settings-tab.php:361
+#: includes/admin/wc-settings-tab.php:556
 msgid "Enable Badge"
 msgstr "Включи значката"
 
-#: includes/admin/wc-settings-tab.php:365
-msgid ""
-"Shown on orders with priority processing when viewed via My Account > "
-"Orders."
-msgstr ""
-"Показва се на поръчки с приоритетна обработка в Моят профил > Поръчки."
+#: includes/admin/wc-settings-tab.php:560
+msgid "Shown on orders with priority processing when viewed via My Account > Orders."
+msgstr "Показва се на поръчки с приоритетна обработка в Моят профил > Поръчки."
 
-#: includes/admin/wc-settings-tab.php:368
+#: includes/admin/wc-settings-tab.php:563
 msgid "Badge Label"
 msgstr "Заглавие на значката"
 
-#: includes/admin/wc-settings-tab.php:374
+#: includes/admin/wc-settings-tab.php:569
 msgid "Badge Message"
 msgstr "Съобщение на значката"
 
-#: includes/admin/wc-settings-tab.php:393
+#: includes/admin/wc-settings-tab.php:588
 msgid "Priority Processing Statistics"
 msgstr "Статистика на Priority Processing"
 
-#: includes/admin/wc-settings-tab.php:523
+#: includes/admin/wc-settings-tab.php:732
 msgid "Priority processing is available to:"
 msgstr "Приоритетната обработка е достъпна за:"
 
-#: includes/admin/wc-settings-tab.php:530
+#: includes/admin/wc-settings-tab.php:739
 msgid "No users currently have access to priority processing"
 msgstr "В момента никой няма достъп до приоритетна обработка"
 
-#: includes/admin/wc-settings-tab.php:532
-msgid ""
-"Reflects the saved settings: who can currently see and use the priority "
-"processing option"
-msgstr ""
-"Отразява запазените настройки: кой може да вижда и използва опцията за "
-"приоритетна обработка"
+#: includes/admin/wc-settings-tab.php:741
+msgid "Reflects the saved settings: who can currently see and use the priority processing option"
+msgstr "Отразява запазените настройки: кой може да вижда и използва опцията за приоритетна обработка"
 
 #: includes/api/rest-controller.php:97
 msgid "Statistics refreshed successfully"
 msgstr "Статистиката е обновена успешно"
+
+#. translators: %s: formatted subtotal
+#: includes/core/fee.php:214
+#, php-format
+msgid "Free for orders over %s"
+msgstr "Безплатно за поръчки над %s"
+
+#: includes/core/fee.php:301
+msgid "Priority processing is not available for some of the products in your cart."
+msgstr "Приоритетната обработка не е достъпна за някои от продуктите в количката."
+
+#: includes/core/fee.php:309 includes/frontend/blocks-integration.php:342
+#: includes/frontend/cart-button.php:234
+msgid "(Free)"
+msgstr "(Безплатно)"
+
+#: includes/core/fee.php:329
+msgid "Free priority processing"
+msgstr "Безплатна приоритетна обработка"
+
+#: includes/core/fee.php:330
+msgid "Check this box if the coupon makes priority processing free."
+msgstr "Отметнете, ако купонът прави приоритетната обработка безплатна."
+
+#: includes/core/fee.php:363
+msgid "Exclude from priority processing"
+msgstr "Без приоритетна обработка"
+
+#: includes/core/fee.php:364
+msgid "Hide the priority processing option when this product is in the cart."
+msgstr "Скрий опцията за приоритетна обработка, когато продуктът е в количката."
 
 #: includes/core/limits.php:132
 msgid "Priority slots for today are sold out"
@@ -437,135 +575,180 @@ msgstr "Приоритетните места за днес са изчерпа�
 msgid "This order has priority processing and express shipping"
 msgstr "Тази поръчка има приоритетна обработка и експресна доставка"
 
-#: includes/core/orders.php:138 includes/core/orders.php:148
+#: includes/core/orders.php:145 includes/core/orders.php:155
 msgid "⚡ Priority Processing"
 msgstr "⚡ Priority Processing"
 
-#: includes/core/orders.php:203 includes/core/orders.php:517
+#: includes/core/orders.php:214 includes/core/orders.php:703
 msgid "Priority Processing Active"
 msgstr "Priority Processing е активно"
 
 #. translators: %s: formatted fee price
-#: includes/core/orders.php:207
+#: includes/core/orders.php:218
 #, php-format
 msgid "Fee: %s"
 msgstr "Такса: %s"
 
-#: includes/core/orders.php:214 includes/frontend/cart-button.php:153
-#: includes/frontend/cart-button.php:241
+#. translators: %s: order number
+#: includes/core/orders.php:224
+#, php-format
+msgid "Added after purchase, paid with order #%s"
+msgstr "Добавен след покупката, платен с поръчка №%s"
+
+#. translators: %s: "today", "tomorrow" or a date
+#: includes/core/orders.php:230
+#, php-format
+msgid "Dispatch by: %s"
+msgstr "Изпращане до: %s"
+
+#: includes/core/orders.php:240 includes/frontend/cart-button.php:154
+#: includes/frontend/cart-button.php:248
 msgid "Remove Priority Processing"
 msgstr "Премахни приоритетната обработка"
 
-#: includes/core/orders.php:220
+#: includes/core/orders.php:243
+msgid "The priority fee will be refunded to the customer."
+msgstr "Таксата за приоритет ще бъде възстановена на клиента."
+
+#: includes/core/orders.php:249
 msgid "Standard Processing"
 msgstr "Стандартна обработка"
 
 #. translators: %s: formatted fee price
-#: includes/core/orders.php:227
+#: includes/core/orders.php:256
 #, php-format
 msgid "Add Priority Processing (+%s)"
 msgstr "Добави Priority Processing (+%s)"
 
 #. translators: %s: formatted new total
-#: includes/core/orders.php:233
+#: includes/core/orders.php:262
 #, php-format
 msgid "New total: %s"
 msgstr "Нова сума: %s"
 
-#: includes/core/orders.php:238
+#: includes/core/orders.php:267
 msgid "Cannot modify completed/cancelled orders"
 msgstr "Не може да се променят завършени/отменени поръчки"
 
-#: includes/core/orders.php:245
+#: includes/core/orders.php:274
 msgid "Processing..."
 msgstr "Обработка..."
 
-#: includes/core/orders.php:256
+#: includes/core/orders.php:285
 msgid "Permission denied"
 msgstr "Отказан достъп"
 
-#: includes/core/orders.php:260
+#: includes/core/orders.php:289
 msgid "Invalid nonce"
 msgstr "Невалиден nonce"
 
-#: includes/core/orders.php:267
+#: includes/core/orders.php:296
 msgid "Invalid parameters"
 msgstr "Невалидни параметри"
 
-#: includes/core/orders.php:272
+#: includes/core/orders.php:301
 msgid "Order not found"
 msgstr "Поръчката не е намерена"
 
-#: includes/core/orders.php:276
+#: includes/core/orders.php:305
 msgid "Cannot modify this order status"
 msgstr "Не може да се променя този статус на поръчката"
 
-#: includes/core/orders.php:284
+#: includes/core/orders.php:313
 msgid "Order already has priority processing"
 msgstr "Поръчката вече има приоритетна обработка"
 
-#: includes/core/orders.php:288
+#: includes/core/orders.php:317
 msgid "Order already has a priority processing fee"
 msgstr "Поръчката вече има такса за приоритетна обработка"
 
-#: includes/core/orders.php:291
+#: includes/core/orders.php:320
 msgid "Priority processing added successfully!"
 msgstr "Priority Processing е добавен успешно!"
 
-#: includes/core/orders.php:293
+#: includes/core/orders.php:322
 msgid "Priority processing removed successfully!"
 msgstr "Priority Processing е премахнат успешно!"
 
-#: includes/core/orders.php:309
+#: includes/core/orders.php:342
 msgid "An error occurred while updating the order"
 msgstr "Възникна грешка при актуализиране на поръчката"
 
 #. translators: 1: user display name, 2: formatted fee
-#: includes/core/orders.php:361
+#: includes/core/orders.php:396
 #, php-format
 msgid "⚡ Priority processing added by %1$s via bulk action. Fee: %2$s"
-msgstr ""
-"⚡ Приоритетна обработка, добавена от %1$s чрез масово действие. Такса: %2$s"
+msgstr "⚡ Приоритетна обработка, добавена от %1$s чрез масово действие. Такса: %2$s"
 
 #. translators: 1: user display name, 2: formatted fee
-#: includes/core/orders.php:367
+#: includes/core/orders.php:402
 #, php-format
 msgid "⚡ Priority processing added by %1$s. Fee: %2$s"
 msgstr "⚡ Приоритетна обработка, добавена от %1$s. Такса: %2$s"
 
 #. translators: %s: user display name
-#: includes/core/orders.php:397
+#: includes/core/orders.php:440
 #, php-format
 msgid "❌ Priority processing removed by %s via bulk action"
 msgstr "❌ Приоритетната обработка е премахната от %s чрез масово действие"
 
 #. translators: %s: user display name
-#: includes/core/orders.php:402
+#: includes/core/orders.php:445
 #, php-format
 msgid "❌ Priority processing removed by %s"
 msgstr "❌ Priority Processing премахнат от %s"
 
-#: includes/core/orders.php:465
+#. translators: %s: order number
+#: includes/core/orders.php:517
+#, php-format
+msgid "Priority fee refunded on upgrade order #%s."
+msgstr "Таксата за приоритет е възстановена по поръчка №%s."
+
+#: includes/core/orders.php:569
+msgid "Priority processing removed"
+msgstr "Приоритетната обработка е премахната"
+
+#. translators: %s: error message from WooCommerce or the payment gateway
+#: includes/core/orders.php:581
+#, php-format
+msgid "The priority fee could not be refunded: %s"
+msgstr "Таксата за приоритет не можа да бъде възстановена: %s"
+
+#. translators: %s: formatted amount
+#: includes/core/orders.php:591
+#, php-format
+msgid "Priority fee of %s refunded through the payment gateway."
+msgstr "Такса за приоритет от %s е възстановена през платежния метод."
+
+#. translators: %s: formatted amount
+#: includes/core/orders.php:596
+#, php-format
+msgid "Refund of %s recorded for the priority fee. The payment method cannot refund automatically, so return the money to the customer manually."
+msgstr "Записано е възстановяване на %s за таксата за приоритет. Платежният метод не може да възстановява автоматично, затова върнете парите на клиента ръчно."
+
+#: includes/core/orders.php:640
 msgid "Error:"
 msgstr "Грешка:"
 
-#: includes/core/orders.php:466
+#: includes/core/orders.php:641
 msgid "Connection error. Please try again."
 msgstr "Грешка при свързване. Моля, опитайте отново."
 
-#: includes/core/orders.php:491
+#: includes/core/orders.php:666
 msgid "Priority Processing Activated!"
 msgstr "Priority Processing е активиран!"
 
 #. translators: %s: fee label
-#: includes/core/orders.php:497
+#: includes/core/orders.php:672
 #, php-format
-msgid ""
-"Your order includes %s. We'll process and ship your order as quickly as "
-"possible!"
-msgstr ""
-"Вашата поръчка включва %s. Ще обработим и изпратим поръчката ви възможно "
-"най-бързо!"
+msgid "Your order includes %s. We'll process and ship your order as quickly as possible!"
+msgstr "Вашата поръчка включва %s. Ще обработим и изпратим поръчката ви възможно най-бързо!"
+
+#. translators: %s: "today", "tomorrow" or a date such as "Monday, 29 December"
+#: includes/core/orders.php:684
+#, php-format
+msgid "Estimated dispatch: %s"
+msgstr "Очаквано изпращане: %s"
 
 #: includes/core/permissions.php:180
 msgid "Shop Managers & Administrators"
@@ -575,7 +758,53 @@ msgstr "Мениджъри на магазина и администратори
 msgid "Guest Users"
 msgstr "Гост потребители"
 
-#: includes/core/statistics.php:263
+#: includes/core/schedule.php:133
+msgid "today"
+msgstr "днес"
+
+#: includes/core/schedule.php:136
+msgid "tomorrow"
+msgstr "утре"
+
+#. translators: %s: "today", "tomorrow" or a date such as "Monday, 29 December"
+#: includes/core/schedule.php:156
+#, php-format
+msgid "Estimated dispatch with priority: %s"
+msgstr "Очаквано изпращане с приоритет: %s"
+
+#: includes/core/sla.php:85
+#, php-format
+msgid "Overdue: waiting %s"
+msgstr "Закъсняла: чака от %s"
+
+#: includes/core/sla.php:87
+#, php-format
+msgid "Waiting %s"
+msgstr "Чака от %s"
+
+#. translators: 1: number of orders, 2: number of hours
+#: includes/core/sla.php:164
+#, php-format
+msgid "%1$d priority order has been waiting longer than %2$d hours."
+msgid_plural "%1$d priority orders have been waiting longer than %2$d hours."
+msgstr[0] "%1$d приоритетна поръчка чака повече от %2$d часа."
+msgstr[1] "%1$d приоритетни поръчки чакат повече от %2$d часа."
+
+#: includes/core/sla.php:175
+msgid "Show them"
+msgstr "Покажи ги"
+
+#: includes/core/statistics.php:314
+#, php-format
+msgid "%s days"
+msgstr "%s дни"
+
+#: includes/core/statistics.php:316
+#, php-format
+msgid "%s h"
+msgstr "%s ч"
+
+#: includes/core/statistics.php:401
 msgid "Statistics updated successfully"
 msgstr "Статистиката е обновена успешно"
 
@@ -607,347 +836,320 @@ msgstr "Количката не е налична"
 msgid "Priority status updated"
 msgstr "Приоритетният статус е обновен"
 
-#: includes/frontend/blocks-integration.php:148
-#: includes/frontend/blocks-integration.php:316
-#: includes/frontend/checkout.php:226 includes/frontend/fees.php:86
-#: woocommerce-priority-processing.php:320
-#: woocommerce-priority-processing.php:381
+#: includes/frontend/blocks-integration.php:156
+#: includes/frontend/blocks-integration.php:345
+#: includes/frontend/checkout.php:255 includes/frontend/fees.php:91
+#: includes/frontend/upgrade.php:237 woocommerce-priority-processing.php:370
 msgid "Priority Processing & Express Shipping"
 msgstr "Приоритетна обработка и експресна доставка"
 
-#: includes/frontend/blocks-integration.php:149
-#: includes/frontend/blocks-integration.php:317
-#: includes/frontend/checkout.php:46 woocommerce-priority-processing.php:321
-#: woocommerce-priority-processing.php:382
+#: includes/frontend/blocks-integration.php:157
+#: includes/frontend/blocks-integration.php:346
+#: includes/frontend/checkout.php:47 woocommerce-priority-processing.php:371
 msgid "Express Options"
 msgstr "Експресни опции"
 
-#: includes/frontend/blocks-integration.php:150
-#: includes/frontend/blocks-integration.php:318
-#: includes/frontend/checkout.php:48 woocommerce-priority-processing.php:318
-#: woocommerce-priority-processing.php:379
+#: includes/frontend/blocks-integration.php:158
+#: includes/frontend/blocks-integration.php:347
+#: includes/frontend/checkout.php:49 woocommerce-priority-processing.php:368
 msgid "Priority processing + Express shipping"
 msgstr "Приоритетна обработка + експресна доставка"
 
-#: includes/frontend/blocks-integration.php:151
-#: includes/frontend/blocks-integration.php:319
-#: includes/frontend/cart-button.php:154 includes/frontend/cart-button.php:239
-#: includes/frontend/checkout.php:49 woocommerce-priority-processing.php:319
-#: woocommerce-priority-processing.php:380
-msgid ""
-"Your order will be processed with priority and shipped via express delivery"
-msgstr ""
-"Поръчката ви ще бъде обработена с приоритет и изпратена с експресна доставка"
+#: includes/frontend/blocks-integration.php:159
+#: includes/frontend/blocks-integration.php:348
+#: includes/frontend/cart-button.php:155 includes/frontend/cart-button.php:246
+#: includes/frontend/checkout.php:50 woocommerce-priority-processing.php:369
+msgid "Your order will be processed with priority and shipped via express delivery"
+msgstr "Поръчката ви ще бъде обработена с приоритет и изпратена с експресна доставка"
 
-#: includes/frontend/blocks-integration.php:164
+#: includes/frontend/blocks-integration.php:172
 msgid "Same-day cutoff notice"
 msgstr "Съобщение за краен час в същия ден"
 
-#: includes/frontend/blocks-integration.php:169
+#: includes/frontend/blocks-integration.php:177
 msgid "Cutoff timestamp in milliseconds"
 msgstr "Времева точка на крайния час в милисекунди"
 
-#: includes/frontend/blocks-integration.php:174
+#: includes/frontend/blocks-integration.php:182
 msgid "Whether priority processing is available"
 msgstr "Дали приоритетната обработка е налична"
 
-#: includes/frontend/blocks-integration.php:179
+#: includes/frontend/blocks-integration.php:187
 msgid "Whether the daily priority limit has been reached"
 msgstr "Дали дневният лимит за приоритет е достигнат"
 
-#: includes/frontend/blocks-integration.php:184
+#: includes/frontend/blocks-integration.php:192
 msgid "Notice shown when the daily priority limit is reached"
 msgstr "Съобщение, показвано при достигнат дневен лимит"
 
-#: includes/frontend/blocks-integration.php:189
-#: includes/frontend/cart-button.php:178
+#: includes/frontend/blocks-integration.php:197
+#: includes/frontend/cart-button.php:179
 msgid "Whether priority processing is currently active"
 msgstr "Дали приоритетната обработка е активна в момента"
 
-#: includes/frontend/blocks-integration.php:194
-#: includes/frontend/cart-button.php:183
+#: includes/frontend/blocks-integration.php:202
+msgid "Notice shown when the cart holds a product excluded from priority processing"
+msgstr "Съобщение, когато в количката има продукт без приоритетна обработка"
+
+#: includes/frontend/blocks-integration.php:207
+msgid "Whether priority processing is free for this cart"
+msgstr "Дали приоритетната обработка е безплатна за тази количка"
+
+#: includes/frontend/blocks-integration.php:212
+msgid "Hint about free priority processing"
+msgstr "Подсказка за безплатна приоритетна обработка"
+
+#: includes/frontend/blocks-integration.php:217
+msgid "Estimated dispatch date notice"
+msgstr "Съобщение за очаквана дата на изпращане"
+
+#: includes/frontend/blocks-integration.php:222
+#: includes/frontend/cart-button.php:184
 msgid "Priority processing fee amount"
 msgstr "Размер на таксата за приоритетна обработка"
 
-#: includes/frontend/blocks-integration.php:199
+#: includes/frontend/blocks-integration.php:227
 msgid "Fee label text"
 msgstr "Текст на името на таксата"
 
-#: includes/frontend/blocks-integration.php:204
+#: includes/frontend/blocks-integration.php:232
 msgid "Section title"
 msgstr "Заглавие на секцията"
 
-#: includes/frontend/blocks-integration.php:209
+#: includes/frontend/blocks-integration.php:237
 msgid "Checkbox label text"
 msgstr "Текст на отметката"
 
-#: includes/frontend/blocks-integration.php:214
-#: includes/frontend/cart-button.php:189
+#: includes/frontend/blocks-integration.php:242
+#: includes/frontend/cart-button.php:191
 msgid "Description text"
 msgstr "Текст на описанието"
 
-#: includes/frontend/blocks-integration.php:230
+#: includes/frontend/blocks-integration.php:258
 msgid "Eligible cart motivational message"
 msgstr "Мотивационно съобщение за количката"
 
-#: includes/frontend/blocks-integration.php:311
-#: includes/frontend/cart-button.php:286
+#: includes/frontend/blocks-integration.php:339
+#: includes/frontend/cart-button.php:297
 msgid "Unable to update priority processing. Please try again."
 msgstr "Неуспешна промяна на приоритетната обработка. Опитайте отново."
 
 #. translators: %s: formatted fee amount
-#: includes/frontend/blocks-integration.php:313
+#: includes/frontend/blocks-integration.php:341
 #, php-format
 msgid "(+%s added to shipping)"
 msgstr "(+%s добавени към доставката)"
 
-#: includes/frontend/cart-button.php:152 includes/frontend/cart-button.php:242
+#: includes/frontend/cart-button.php:153 includes/frontend/cart-button.php:249
 msgid "Add Priority Processing"
 msgstr "Добави приоритетна обработка"
 
-#: includes/frontend/cart-button.php:173
+#: includes/frontend/cart-button.php:174
 msgid "Whether the cart page toggle may be shown"
 msgstr "Дали бутонът в количката може да се показва"
 
-#: includes/frontend/cart-button.php:187
+#: includes/frontend/cart-button.php:188
+msgid "Shown instead of the price when priority processing is free"
+msgstr "Показва се вместо цената, когато приоритетната обработка е безплатна"
+
+#: includes/frontend/cart-button.php:189
 msgid "Label for adding priority processing"
 msgstr "Текст за добавяне на приоритетна обработка"
 
-#: includes/frontend/cart-button.php:188
+#: includes/frontend/cart-button.php:190
 msgid "Label for removing priority processing"
 msgstr "Текст за премахване на приоритетна обработка"
 
-#. translators: 1: hours 2: minutes
-#: includes/frontend/checkout.php:166
+#: includes/frontend/checkout.php:181
 #, php-format
 msgid "Order in the next %1$dh %2$dm for same-day priority"
 msgstr "Поръчайте в следващите %1$dч %2$dм за приоритет в същия ден"
 
-#. translators: %d: minutes
-#: includes/frontend/checkout.php:168
+#: includes/frontend/checkout.php:183
 #, php-format
 msgid "Order in the next %d minutes for same-day priority"
 msgstr "Поръчайте в следващите %d минути за приоритет в същия ден"
 
-#: includes/frontend/checkout.php:177
+#: includes/frontend/checkout.php:194
 msgid "Same-day priority cutoff has passed — next-day priority available"
-msgstr ""
-"Крайният час за приоритет в същия ден е минал — налично е приоритетно "
-"изпълнение за следващия ден"
+msgstr "Крайният час за приоритет в същия ден е минал — налично е приоритетно изпълнение за следващия ден"
 
-#: includes/frontend/checkout.php:229
+#: includes/frontend/checkout.php:196
+msgid "Priority orders placed now ship tomorrow"
+msgstr "Приоритетните поръчки, направени сега, се изпращат утре"
+
+#. translators: %s: weekday and date, e.g. "Monday, 29 December"
+#: includes/frontend/checkout.php:200
+#, php-format
+msgid "Priority orders placed now ship on %s"
+msgstr "Приоритетните поръчки, направени сега, се изпращат на %s"
+
+#: includes/frontend/checkout.php:258
 msgid "Unknown error"
 msgstr "Неизвестна грешка"
 
-#: includes/frontend/checkout.php:230
+#: includes/frontend/checkout.php:259
 msgid "An error occurred. Please try again."
 msgstr "Възникна грешка. Опитайте отново."
 
-#: includes/frontend/messages.php:254
-msgid ""
-"⚡ Skip the line — add Priority Processing and get your order moving before "
-"everyone else's."
-msgstr ""
-"⚡ Пропусни опашката — добави Priority Processing и изпрати поръчката си "
-"преди всички останали."
+#: includes/frontend/messages.php:269
+msgid "⚡ Skip the line — add Priority Processing and get your order moving before everyone else's."
+msgstr "⚡ Пропусни опашката — добави Priority Processing и изпрати поръчката си преди всички останали."
 
-#: includes/frontend/messages.php:255
+#: includes/frontend/messages.php:270
 msgid "🚀 Time is money. Priority Processing means days less waiting."
 msgstr "🚀 Времето е пари. С Priority Processing чакаш с дни по-малко."
 
-#: includes/frontend/messages.php:256
-msgid ""
-"📦 Your order could be on its way faster — just add Priority Processing."
-msgstr ""
-"📦 Поръчката ти може да потегли по-бързо — просто добави Priority Processing."
+#: includes/frontend/messages.php:271
+msgid "📦 Your order could be on its way faster — just add Priority Processing."
+msgstr "📦 Поръчката ти може да потегли по-бързо — просто добави Priority Processing."
 
-#: includes/frontend/messages.php:257
+#: includes/frontend/messages.php:272
 msgid "🔥 Priority customers get their orders out about 2x faster on average."
-msgstr ""
-"🔥 Клиентите с приоритет получават поръчките си средно 2 пъти по-бързо."
+msgstr "🔥 Клиентите с приоритет получават поръчките си средно 2 пъти по-бързо."
 
-#: includes/frontend/messages.php:258
+#: includes/frontend/messages.php:273
 msgid "🎯 Need it now, not next week? Priority Processing is for you."
 msgstr "🎯 Трябва ти сега, а не другата седмица? Priority Processing е за теб."
 
-#: includes/frontend/messages.php:259
-msgid ""
-"⏱ Every minute you wait is a minute you didn't have to. Speed things up with"
-" one click."
+#: includes/frontend/messages.php:274
+msgid "⏱ Every minute you wait is a minute you didn't have to. Speed things up with one click."
 msgstr "⏱ Всяка минута чакане е излишна. Ускори нещата само с едно кликване."
 
-#: includes/frontend/messages.php:273
-msgid ""
-"⚡ In a hurry for this one? Add Priority Processing at checkout and get it "
-"first."
-msgstr ""
-"⚡ Бързаш за този продукт? Добави Priority Processing при поръчката и го "
-"получи първи."
+#: includes/frontend/messages.php:288
+msgid "⚡ In a hurry for this one? Add Priority Processing at checkout and get it first."
+msgstr "⚡ Бързаш за този продукт? Добави Priority Processing при поръчката и го получи първи."
 
-#: includes/frontend/messages.php:274
+#: includes/frontend/messages.php:289
 msgid "🚀 Don't want to wait? Turn on Priority Processing on the next step."
 msgstr "🚀 Не искаш да чакаш? Включи Priority Processing на следващата стъпка."
 
-#: includes/frontend/messages.php:275
-msgid ""
-"🎁 This item is in high demand — Priority Processing helps make sure it "
-"reaches you faster."
-msgstr ""
-"🎁 Този продукт е много търсен — Priority Processing помага да стигне до теб "
-"по-бързо."
+#: includes/frontend/messages.php:290
+msgid "🎁 This item is in high demand — Priority Processing helps make sure it reaches you faster."
+msgstr "🎁 Този продукт е много търсен — Priority Processing помага да стигне до теб по-бързо."
 
-#: includes/frontend/messages.php:276
+#: includes/frontend/messages.php:291
 msgid "🏆 Our VIP customers choose Priority Processing. Why not you?"
 msgstr "🏆 Нашите VIP клиенти избират Priority Processing. Защо не и ти?"
 
-#: includes/frontend/messages.php:277
+#: includes/frontend/messages.php:292
 msgid "📦 Ready to ship the moment you order — with Priority Processing."
 msgstr "📦 Готов за изпращане веднага след поръчката — с Priority Processing."
 
-#: includes/frontend/messages.php:278
-msgid ""
-"⏳ Every extra day of waiting is a day too many. Speed it up with Priority "
-"Processing."
-msgstr ""
-"⏳ Всеки допълнителен ден чакане е излишен. Ускори с Priority Processing."
+#: includes/frontend/messages.php:293
+msgid "⏳ Every extra day of waiting is a day too many. Speed it up with Priority Processing."
+msgstr "⏳ Всеки допълнителен ден чакане е излишен. Ускори с Priority Processing."
 
-#: woocommerce-priority-processing.php:302
-msgid ""
-"WooCommerce Priority Processing requires WooCommerce to be installed and "
-"active."
-msgstr ""
-"WooCommerce Priority Processing изисква WooCommerce да е инсталиран и "
-"активен."
+#: includes/frontend/upgrade.php:116
+msgid "Need it faster?"
+msgstr "Трябва ви по-бързо?"
 
-#~ msgid "Priority Processing Settings"
-#~ msgstr "Настройки на Priority Processing"
+#. translators: %s: formatted fee
+#: includes/frontend/upgrade.php:123
+#, php-format
+msgid "Add priority processing to this order for %s. We will handle it ahead of standard orders."
+msgstr "Добавете приоритетна обработка към тази поръчка за %s. Ще я обработим преди стандартните поръчки."
 
-#~ msgid "Settings saved successfully!"
-#~ msgstr "Настройките са запазени успешно!"
+#: includes/frontend/upgrade.php:126
+msgid "Priority processing is free for this order. We will handle it ahead of standard orders."
+msgstr "Приоритетната обработка е безплатна за тази поръчка. Ще я обработим преди стандартните поръчки."
 
-#~ msgid "Your priority processing options are now active."
-#~ msgstr "Опциите за приоритетна обработка вече са активни."
+#: includes/frontend/upgrade.php:131
+msgid "Complete the priority payment"
+msgstr "Завършете плащането за приоритет"
 
-#~ msgid "Note:"
-#~ msgstr "Забележка:"
+#: includes/frontend/upgrade.php:137
+msgid "Add priority processing"
+msgstr "Добави приоритетна обработка"
 
-#~ msgid "Configuration"
-#~ msgstr "Конфигурация"
+#: includes/frontend/upgrade.php:156
+msgid "Add priority"
+msgstr "Добави приоритет"
 
-#~ msgid "Save Changes"
-#~ msgstr "Запази промените"
+#: includes/frontend/upgrade.php:179
+msgid "Priority processing can no longer be added to this order."
+msgstr "Към тази поръчка вече не може да се добави приоритетна обработка."
 
-#~ msgid "Active"
-#~ msgstr "Активно"
+#: includes/frontend/upgrade.php:193
+msgid "Priority processing was added to your order."
+msgstr "Приоритетната обработка е добавена към поръчката ви."
 
-#~ msgid "Inactive"
-#~ msgstr "Неактивно"
+#: includes/frontend/upgrade.php:202
+msgid "Something went wrong. Please try again."
+msgstr "Нещо се обърка. Моля, опитайте отново."
 
-#~ msgid "Allowed"
-#~ msgstr "Разрешено"
+#. translators: 1: fee label, 2: order number
+#: includes/frontend/upgrade.php:236
+#, php-format
+msgid "%1$s (order #%2$s)"
+msgstr "%1$s (поръчка №%2$s)"
 
-#~ msgid "Denied"
-#~ msgstr "Отказано"
+#. translators: %s: order number
+#: includes/frontend/upgrade.php:254
+#, php-format
+msgid "Priority processing upgrade for order #%s. Paying this order adds priority processing to it."
+msgstr "Добавяне на приоритетна обработка към поръчка №%s. Плащането на тази поръчка добавя приоритета."
 
-#~ msgid "Only Shop Managers currently have access to priority processing"
-#~ msgstr ""
-#~ "В момента само мениджърите на магазина имат достъп до приоритетна обработка"
+#. translators: %s: order number
+#: includes/frontend/upgrade.php:297
+#, php-format
+msgid "Upgrade order #%s was paid, but this order already had priority processing. Consider refunding the upgrade order."
+msgstr "Поръчка №%s за приоритет е платена, но тази поръчка вече има приоритетна обработка. Помислете за възстановяване на сумата."
 
-#~ msgid "Available to:"
-#~ msgstr "Достъпно за:"
+#: includes/frontend/upgrade.php:308
+msgid "Priority upgrade applied."
+msgstr "Приоритетът е добавен."
 
-#~ msgid "No access granted"
-#~ msgstr "Няма предоставен достъп"
+#. translators: 1: order number, 2: formatted fee
+#: includes/frontend/upgrade.php:334
+#, php-format
+msgid "⚡ Priority processing added by the customer after purchase (upgrade order #%1$s, %2$s)."
+msgstr "⚡ Клиентът добави приоритетна обработка след покупката (поръчка №%1$s, %2$s)."
 
-#~ msgid "Basic Settings"
-#~ msgstr "Основни настройки"
+#: includes/frontend/upgrade.php:338
+msgid "⚡ Priority processing added by the customer after purchase (free)."
+msgstr "⚡ Клиентът добави приоритетна обработка след покупката (безплатно)."
 
-#~ msgid "User Permissions"
-#~ msgstr "Права на потребителите"
+#: woocommerce-priority-processing.php:310
+msgid "WooCommerce Priority Processing requires WooCommerce to be installed and active."
+msgstr "WooCommerce Priority Processing изисква WooCommerce да е инсталиран и активен."
 
-#~ msgid "Select which user roles can access the priority processing option. "
-#~ msgstr ""
-#~ "Изберете кои потребителски роли имат достъп до опцията за приоритетна "
-#~ "обработка. "
+#: includes/core/fee.php
+msgid "Standard"
+msgstr "Стандартен"
 
-#~ msgid "Shop Managers and Administrators always have access."
-#~ msgstr "Мениджърите на магазина и администраторите винаги имат достъп."
+#: includes/admin/wc-settings-tab.php
+msgid "Fee Tax Status"
+msgstr "Данъчен статус на таксата"
 
-#~ msgid ""
-#~ "This shows who can currently see and use the priority processing option"
-#~ msgstr "Показва кой може да вижда и използва опцията за приоритетна обработка"
+#: includes/admin/wc-settings-tab.php
+msgid "Taxable"
+msgstr "С данък"
 
-#~ msgid "Display Settings"
-#~ msgstr "Настройки за показване"
+#: includes/admin/wc-settings-tab.php
+msgid "Not taxable"
+msgstr "Без данък"
 
-#~ msgid "Cart Message Display"
-#~ msgstr "Показване на съобщението в количката"
+#: includes/admin/wc-settings-tab.php
+msgid "Whether tax is added to the priority fee. Applies when taxes are enabled in WooCommerce."
+msgstr "Дали към таксата за приоритет се начислява данък. Важи, когато данъците са включени в WooCommerce."
 
-#~ msgid "Only when cart subtotal is at least:"
-#~ msgstr "Само когато междинната сума в количката е поне:"
+#: includes/admin/wc-settings-tab.php
+msgid "Fee Tax Class"
+msgstr "Данъчен клас на таксата"
 
-#~ msgid "Product Message Display"
-#~ msgstr "Показване на съобщението на продукта"
+#: includes/admin/wc-settings-tab.php
+msgid "Tax rate used for a taxable priority fee."
+msgstr "Данъчна ставка за облагаемата такса за приоритет."
 
-#~ msgid "Only when current cart subtotal is at least:"
-#~ msgstr "Само когато текущата междинна сума в количката е поне:"
+#: includes/admin/reports.php
+msgid "Yes"
+msgstr "Да"
 
-#~ msgid "Live Preview"
-#~ msgstr "Преглед на живо"
+#: includes/admin/reports.php
+msgid "No"
+msgstr "Не"
 
-#~ msgid "Current Fee"
-#~ msgstr "Текуща такса"
-
-#~ msgid "Status"
-#~ msgstr "Статус"
-
-#~ msgid "How it appears at checkout:"
-#~ msgstr "Как изглежда при поръчка:"
-
-#~ msgid "Permission Summary"
-#~ msgstr "Обобщение на правата"
-
-#~ msgid "Order Management"
-#~ msgstr "Управление на поръчките"
-
-#~ msgid ""
-#~ "Priority orders will be clearly marked with ⚡ lightning bolts in your order "
-#~ "list and individual order pages for easy identification."
-#~ msgstr ""
-#~ "Приоритетните поръчки са ясно отбелязани със ⚡ в списъка с поръчки и на "
-#~ "страниците на отделните поръчки."
-
-#~ msgid "Quick Tips"
-#~ msgstr "Бързи съвети"
-
-#~ msgid ""
-#~ "Set competitive but profitable fee amounts based on your fulfillment costs"
-#~ msgstr ""
-#~ "Задайте конкурентна, но печеливша такса според разходите ви за изпълнение"
-
-#~ msgid "Use clear, benefit-focused language in your checkbox label"
-#~ msgstr "Използвайте ясен текст на отметката, насочен към ползата за клиента"
-
-#~ msgid "Keep descriptions concise but informative about delivery timeframes"
-#~ msgstr ""
-#~ "Дръжте описанията кратки, но информативни относно сроковете за доставка"
-
-#~ msgid "Priority orders are automatically marked with ⚡ in your admin area"
-#~ msgstr ""
-#~ "Приоритетните поръчки се отбелязват автоматично със ⚡ в администрацията"
-
-#~ msgid "Control access with user roles and guest permissions for security"
-#~ msgstr "Управлявайте достъпа чрез потребителски роли и права за гости"
-
-#~ msgid "Important"
-#~ msgstr "Важно"
-
-#~ msgid ""
-#~ "Make sure to fulfill priority orders faster than regular orders to maintain "
-#~ "customer satisfaction and justify the additional fee."
-#~ msgstr ""
-#~ "Изпълнявайте приоритетните поръчки по-бързо от обикновените, за да запазите "
-#~ "доволни клиентите и да оправдаете допълнителната такса."
-
-#~ msgid "⚡ Priority processing added by %s. Fee: %s"
-#~ msgstr "⚡ Priority Processing добавен от %s. Такса: %s"
+#: includes/admin/reports.php
+msgid "All orders"
+msgstr "Всички поръчки"

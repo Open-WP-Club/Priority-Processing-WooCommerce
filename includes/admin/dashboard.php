@@ -104,6 +104,36 @@ class Admin_Dashboard
         'id' => 'stat-this-month'
       ],
       [
+        'icon' => '🗓️',
+        'value' => wc_price($stats['month_priority_revenue'] ?? 0),
+        'label' => __('Fee Revenue This Month', 'woo-priority'),
+        'id' => 'stat-month-revenue'
+      ],
+      [
+        'icon' => '🎯',
+        'value' => esc_html(($stats['priority_rate_30d'] ?? 0) . '%'),
+        'label' => __('Priority Rate (30 days)', 'woo-priority'),
+        'id' => 'stat-rate-30d'
+      ],
+      [
+        'icon' => '🚀',
+        'value' => esc_html(Core_Statistics::format_hours($stats['avg_priority_hours'] ?? null)),
+        'label' => __('Avg. Time to Complete: Priority (30 days)', 'woo-priority'),
+        'id' => 'stat-avg-priority-hours'
+      ],
+      [
+        'icon' => '🐢',
+        'value' => esc_html(Core_Statistics::format_hours($stats['avg_standard_hours'] ?? null)),
+        'label' => __('Avg. Time to Complete: Standard (30 days)', 'woo-priority'),
+        'id' => 'stat-avg-standard-hours'
+      ],
+      [
+        'icon' => '⏰',
+        'value' => esc_html(Core_Sla::get_hours() > 0 ? number_format(Core_Sla::count_overdue()) : '–'),
+        'label' => __('Overdue Priority Orders', 'woo-priority'),
+        'id' => 'stat-overdue'
+      ],
+      [
         'icon' => '🔄',
         'value' => esc_html(gmdate('H:i', strtotime($stats['last_updated']))),
         'label' => __('Last Updated', 'woo-priority'),

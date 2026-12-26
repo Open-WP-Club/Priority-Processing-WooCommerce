@@ -149,6 +149,7 @@ class Frontend_Cart_Button {
 			'eligible'     => $this->is_eligible(),
 			'is_active'    => Core_Permissions::is_priority_active(),
 			'fee_amount'   => $this->get_fee_amount(),
+			'free_label'   => $this->get_free_label(),
 			'add_label'    => __( 'Add Priority Processing', 'woo-priority' ),
 			'remove_label' => __( 'Remove Priority Processing', 'woo-priority' ),
 			'description'  => (string) get_option( 'wpp_description', __( 'Your order will be processed with priority and shipped via express delivery', 'woo-priority' ) ),
@@ -184,6 +185,7 @@ class Frontend_Cart_Button {
 				'type'        => 'number',
 				'readonly'    => true,
 			),
+			'free_label'   => $string( __( 'Shown instead of the price when priority processing is free', 'woo-priority' ) ),
 			'add_label'    => $string( __( 'Label for adding priority processing', 'woo-priority' ) ),
 			'remove_label' => $string( __( 'Label for removing priority processing', 'woo-priority' ) ),
 			'description'  => $string( __( 'Description text', 'woo-priority' ) ),
@@ -222,9 +224,14 @@ class Frontend_Cart_Button {
 		);
 	}
 
-	/** Configured fee, shared by the markup and the Store API data. */
+	/** Fee for the current cart (fee rules applied), shared by the markup and the Store API data. */
 	private function get_fee_amount(): float {
-		return (float) get_option( 'wpp_fee_amount', '5.00' );
+		return Core_Fee::get_cart_amount();
+	}
+
+	/** "(Free)" when a free-priority rule applies to the cart, else ''. */
+	private function get_free_label(): string {
+		return '' !== Core_Fee::get_free_reason_for_cart() ? __( '(Free)', 'woo-priority' ) : '';
 	}
 
 	/**
@@ -242,9 +249,13 @@ class Frontend_Cart_Button {
 			: __( 'Add Priority Processing', 'woo-priority' );
 		$icon        = $active ? '✓ ' : '⚡ ';
 
-		$price = ( ! $active && $fee_amount > 0 )
-			? ' <span class="wpp-cart-button__price">(+' . wc_price( $fee_amount ) . ')</span>'
-			: '';
+		$free  = $this->get_free_label();
+		$price = '';
+		if ( ! $active && $fee_amount > 0 ) {
+			$price = ' <span class="wpp-cart-button__price">(+' . wc_price( $fee_amount ) . ')</span>';
+		} elseif ( ! $active && '' !== $free ) {
+			$price = ' <span class="wpp-cart-button__price">' . esc_html( $free ) . '</span>';
+		}
 
 		$html  = '<div class="wpp-cart-button" style="margin:0 0 15px;">';
 		$html .= '<button type="button" class="button wpp-cart-button__toggle" data-wpp-cart-toggle data-wpp-active="' . ( $active ? '1' : '0' ) . '" aria-pressed="' . ( $active ? 'true' : 'false' ) . '" style="width:100%;">';

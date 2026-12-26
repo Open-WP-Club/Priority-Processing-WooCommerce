@@ -7,12 +7,12 @@
 
   // Wait for WooCommerce Blocks to be ready (max 20 attempts = ~10 s)
   const initializeWhenReady = (attempts = 0) => {
-    const { registerCheckoutBlock } = window.wc?.blocksCheckout || {};
-    const { CheckboxControl } = window.wp?.components || {};
+    // WooCommerce ships its own CheckboxControl, so the heavy wp-components bundle is not needed.
+    const { ExperimentalOrderMeta, CheckboxControl, extensionCartUpdate } = window.wc?.blocksCheckout || {};
+    const { registerPlugin } = window.wp?.plugins || {};
     const { createElement, useState, useEffect } = window.wp?.element || {};
-    const { __ } = window.wp?.i18n || {};
 
-    if (!registerCheckoutBlock || !CheckboxControl || !createElement) {
+    if (!ExperimentalOrderMeta || !CheckboxControl || !extensionCartUpdate || !registerPlugin || !createElement) {
       if (attempts >= 20) {
         console.warn('WPP: Blocks dependencies did not load after 10 seconds — aborting.');
         return;
@@ -24,7 +24,8 @@
     // Translated by the server (wppBlocksData.i18n); English fallbacks keep the block working without it.
     const i18n = Object.assign({
       updateError: 'Unable to update priority processing. Please try again.',
-      addedToShipping: '(+%s added to shipping)'
+      addedToShipping: '(+%s added to shipping)',
+      free: '(Free)'
     }, (typeof wppBlocksData !== 'undefined' && wppBlocksData.i18n) || {});
 
     /**
@@ -73,81 +74,56 @@
         if (priorityData.limit_reached && priorityData.limit_message) {
           return createElement('div', { className: 'wpp-limit-notice' }, priorityData.limit_message);
         }
+        if (priorityData.excluded_message) {
+          return createElement('div', { className: 'wpp-limit-notice wpp-excluded-notice' }, priorityData.excluded_message);
+        }
         return null;
       }
 
-      const feeAmount = priorityData.fee_amount || 5.00;
+      // 0 is a valid amount (free priority), so only fall back when the value is missing.
+      const feeAmount = typeof priorityData.fee_amount === 'number' ? priorityData.fee_amount : 5.00;
+      const priceText = priorityData.fee_is_free ? i18n.free : null;
       const sectionTitle = priorityData.section_title || 'Express Options';
       const checkboxLabel = priorityData.checkbox_label || 'Priority processing + Express shipping';
       const description = priorityData.description || 'Your order will be processed with priority and shipped via express delivery';
 
+      const showError = () => {
+        const notices = window.wp?.data?.dispatch?.('core/notices');
+        if (notices && typeof notices.createErrorNotice === 'function') {
+          notices.createErrorNotice(i18n.updateError, { type: 'snackbar', isDismissible: true });
+        }
+      };
+
       /**
-       * Handle checkbox change using AJAX (more reliable than Store API for custom data)
+       * Send the change through the Store API (wpp-priority update callback).
+       * The returned cart is merged into the store, so the totals refresh while the
+       * address fields the shopper already typed are kept; invalidating the whole
+       * cart store used to reload the form from the server and wipe them.
        */
       const handleChange = (checked) => {
         setIsChecked(checked);
         setIsProcessing(true);
 
-        // Use the existing AJAX endpoint
-        fetch(wppBlocksData?.ajax_url || '/wp-admin/admin-ajax.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            action: 'wpp_update_priority',
-            nonce: wppBlocksData?.nonce || '',
-            priority_enabled: checked ? 'true' : 'false'
+        extensionCartUpdate({
+          namespace: 'wpp-priority',
+          data: { priority_enabled: checked }
+        })
+          .then(() => {
+            // The server may refuse (e.g. sold out meanwhile): mirror its answer.
+            const cart = window.wp?.data?.select?.('wc/store/cart')?.getCartData?.();
+            const active = cart?.extensions?.['wpp-priority']?.is_active;
+            if (typeof active === 'boolean') {
+              setIsChecked(active);
+            }
           })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (!data.success) {
-            console.error('WPP: Failed to update priority processing', data);
+          .catch((error) => {
+            console.error('WPP: Error updating priority processing:', error);
             setIsChecked(!checked); // Revert on error
-
-            // Show user-facing error notification
-            if (window.wp?.data?.dispatch) {
-              const noticesStore = window.wp.data.dispatch('core/notices');
-              if (noticesStore && typeof noticesStore.createErrorNotice === 'function') {
-                noticesStore.createErrorNotice(
-                  i18n.updateError,
-                  { type: 'snackbar', isDismissible: true }
-                );
-              }
-            }
-          } else {
-            // Trigger a cart update to refresh totals
-            if (window.wp?.data?.dispatch) {
-              const cartStore = window.wp.data.dispatch('wc/store/cart');
-              if (cartStore && typeof cartStore.invalidateResolutionForStore === 'function') {
-                cartStore.invalidateResolutionForStore();
-              }
-            }
-            // Also trigger jQuery event for compatibility
-            if (window.jQuery) {
-              window.jQuery(document.body).trigger('update_checkout');
-            }
-          }
-        })
-        .catch(error => {
-          console.error('WPP: Error updating priority processing:', error);
-          setIsChecked(!checked); // Revert on error
-
-          // Show user-facing error notification
-          if (window.wp?.data?.dispatch) {
-            const noticesStore = window.wp.data.dispatch('core/notices');
-            if (noticesStore && typeof noticesStore.createErrorNotice === 'function') {
-              noticesStore.createErrorNotice(
-                i18n.updateError,
-                { type: 'snackbar', isDismissible: true }
-              );
-            }
-          }
-        })
-        .finally(() => {
-          setIsProcessing(false);
-        });
+            showError();
+          })
+          .finally(() => {
+            setIsProcessing(false);
+          });
       };
 
       // Format price for display
@@ -159,7 +135,7 @@
       return createElement(
         'div',
         {
-          className: 'wpp-priority-section wc-block-components-checkout-step',
+          className: 'wpp-priority-section',
           style: {
             background: '#f8f9fa',
             border: '2px solid #dee2e6',
@@ -194,13 +170,23 @@
                 createElement(
                   'span',
                   { style: { color: '#dc3545', fontWeight: '600', marginLeft: '5px' } },
-                  i18n.addedToShipping.replace('%s', formattedPrice)
+                  priceText || i18n.addedToShipping.replace('%s', formattedPrice)
                 )
               ),
               description && createElement(
                 'small',
                 { style: { color: '#6c757d', fontSize: '13px', lineHeight: '1.4' } },
                 description
+              ),
+              priorityData.free_hint && createElement(
+                'small',
+                { className: 'wpp-free-hint', style: { color: '#0f5132', fontSize: '13px' } },
+                priorityData.free_hint
+              ),
+              priorityData.dispatch_message && createElement(
+                'small',
+                { className: 'wpp-dispatch-date', style: { color: '#495057', fontSize: '13px' } },
+                '📦 ' + priorityData.dispatch_message
               )
             ),
             checked: isChecked,
@@ -223,17 +209,15 @@
     };
 
     /**
-     * Register the block
+     * Render through the order summary slot. Checkout inner blocks registered with
+     * registerCheckoutBlock() only render when saved in the Checkout page content,
+     * which merchants could not do, so the option never appeared there.
      */
     try {
-      registerCheckoutBlock({
-        metadata: {
-          name: 'wpp-priority-processing',
-          parent: ['woocommerce/checkout-fields-block']
-        },
-        component: PriorityProcessingBlock
+      registerPlugin('wpp-priority-processing', {
+        scope: 'woocommerce-checkout',
+        render: () => createElement(ExperimentalOrderMeta, null, createElement(PriorityProcessingBlock))
       });
-      console.log('WPP: Blocks checkout integration registered successfully');
     } catch (error) {
       console.error('WPP: Error registering blocks checkout integration:', error);
     }

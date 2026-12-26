@@ -5,7 +5,9 @@ declare(strict_types=1);
 define('ABSPATH', __DIR__ . '/');
 define('WP_DEBUG_LOG', true);
 define('WPP_PLUGIN_URL', 'http://example.com/wpp/');
-define('WPP_VERSION', '1.9.2');
+define('WPP_VERSION', '1.10.0');
+define('HOUR_IN_SECONDS', 3600);
+define('DAY_IN_SECONDS', 86400);
 
 // ---------------------------------------------------------------------------
 // WordPress function stubs
@@ -86,8 +88,30 @@ function wp_get_current_user(): object {
     return (object) [
         'ID'           => $GLOBALS['_wpp_current_user_id'] ?? 1,
         'display_name' => $GLOBALS['_wpp_current_user_display_name'] ?? 'Admin',
+        'roles'        => $GLOBALS['_wpp_current_user_roles'] ?? [],
     ];
 }
+function get_current_user_id(): int { return (int) ($GLOBALS['_wpp_current_user_id'] ?? 1); }
+function is_user_logged_in(): bool { return $GLOBALS['_wpp_logged_in'] ?? false; }
+function get_userdata(int $id): object|false {
+    return isset($GLOBALS['_wpp_users'][$id]) ? (object) ['ID' => $id, 'roles' => $GLOBALS['_wpp_users'][$id]] : false;
+}
+function wp_strip_all_tags(string $text): string { return strip_tags($text); }
+function esc_attr__(string $text, string $domain = ''): string { return htmlspecialchars($text, ENT_QUOTES); }
+function esc_sql(string $text): string { return addslashes($text); }
+function sanitize_key(string $key): string { return preg_replace('/[^a-z0-9_\-]/', '', strtolower($key)); }
+function number_format_i18n(float $number, int $decimals = 0): string { return number_format($number, $decimals); }
+function human_time_diff(int $from, int $to): string {
+    $hours = (int) round(abs($to - $from) / 3600);
+    return $hours === 1 ? '1 hour' : $hours . ' hours';
+}
+function get_post_meta(int $id, string $key = '', bool $single = false): mixed {
+    return $GLOBALS['_wpp_post_meta'][$id][$key] ?? '';
+}
+function has_term(array|int|string $terms, string $taxonomy, int $post_id): bool {
+    return array_intersect(array_map('intval', (array) $terms), $GLOBALS['_wpp_product_terms'][$post_id] ?? []) !== [];
+}
+function get_term_children(int $term_id, string $taxonomy): array { return $GLOBALS['_wpp_term_children'][$term_id] ?? []; }
 function get_transient(string $key): mixed { return $GLOBALS['_wpp_transients'][$key] ?? false; }
 function set_transient(string $key, mixed $value, int $ttl = 0): bool { $GLOBALS['_wpp_transients'][$key] = $value; return true; }
 function delete_transient(string $key): bool { unset($GLOBALS['_wpp_transients'][$key]); return true; }
@@ -175,6 +199,9 @@ class Core_Permissions {
     public static function get_permission_summary(): array {
         return $GLOBALS['_wpp_permission_summary'] ?? ['Customers'];
     }
+    public static function user_can_access($user_id): bool {
+        return $GLOBALS['_wpp_can_access'] ?? true;
+    }
     public static function is_priority_active(): bool {
         $priority = WC()->session->get('priority_processing', false);
         return ($priority === true || $priority === '1' || $priority === 1);
@@ -188,9 +215,13 @@ class WC_Cart_Stub {
         return (float) ($GLOBALS['_wpp_cart_subtotal'] ?? 100.0);
     }
 
-    public function add_fee(string $label, float $amount, bool $taxable = true): void {
-        $this->fees[] = ['label' => $label, 'amount' => $amount, 'taxable' => $taxable];
+    public function add_fee(string $label, float $amount, bool $taxable = true, string $tax_class = ''): void {
+        $this->fees[] = ['label' => $label, 'amount' => $amount, 'taxable' => $taxable, 'tax_class' => $tax_class];
     }
+
+    public function get_cart(): array { return $GLOBALS['_wpp_cart_items'] ?? []; }
+
+    public function get_applied_coupons(): array { return []; }
 }
 
 class WC_Session_Stub {
@@ -212,16 +243,34 @@ function WC(): WC_Stub {
     return $GLOBALS['_wpp_wc_instance'] ??= new WC_Stub();
 }
 
+class WC_Tax {
+    public static function get_tax_classes(): array { return ['Reduced rate', 'Zero rate']; }
+    public static function get_tax_class_slugs(): array { return ['reduced-rate', 'zero-rate']; }
+}
+
+function sanitize_title(string $title): string {
+    return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($title)), '-');
+}
+
+$GLOBALS['wpdb'] = (object) ['prefix' => 'wp_', 'postmeta' => 'wp_postmeta'];
+
 class WC_Order_Item_Fee {
     private static int $next_id = 1;
     public int $id;
     private string $name = '';
     private float $total = 0.0;
     private array $meta = [];
+    private string $tax_status = 'taxable';
+    private string $tax_class = '';
 
     public function __construct() {
         $this->id = self::$next_id++;
     }
+
+    public function set_tax_status(string $status): void { $this->tax_status = $status; }
+    public function get_tax_status(): string { return $this->tax_status; }
+    public function set_tax_class(string $class): void { $this->tax_class = $class; }
+    public function get_tax_class(): string { return $this->tax_class; }
 
     public function set_name(string $name): void { $this->name = $name; }
     public function set_amount(float $amount): void {}
@@ -241,8 +290,25 @@ class WC_Order {
     public array $notes = [];
     public bool $saved = false;
     private float $total = 100.0;
+    private float $subtotal = 100.0;
+    private int $customer_id = 0;
+    private string $created_via = 'checkout';
+    private ?DateTimeImmutable $date_created = null;
 
     public function set_id(int $id): void { $this->id = $id; }
+    public function get_order_number(): string { return (string) $this->id; }
+    public function set_subtotal(float $subtotal): void { $this->subtotal = $subtotal; }
+    public function get_subtotal(): float { return $this->subtotal; }
+    public function set_customer_id(int $id): void { $this->customer_id = $id; }
+    public function get_customer_id(): int { return $this->customer_id; }
+    public function set_created_via(string $via): void { $this->created_via = $via; }
+    public function get_created_via(): string { return $this->created_via; }
+    public function set_date_created(?DateTimeImmutable $date): void { $this->date_created = $date; }
+    public function get_date_created(): ?DateTimeImmutable { return $this->date_created; }
+    public function get_coupon_codes(): array { return []; }
+    public function get_items(): array { return []; }
+    public function get_currency(): string { return 'USD'; }
+    public function has_status(array|string $status): bool { return in_array($this->status, (array) $status, true); }
     public function get_id(): int { return $this->id; }
     public function set_status(string $status): void { $this->status = $status; }
     public function get_status(): string { return $this->status; }
@@ -325,6 +391,11 @@ require_once __DIR__ . '/../includes/frontend/messages.php';
 require_once __DIR__ . '/../includes/frontend/account.php';
 require_once __DIR__ . '/../includes/core/statistics.php';
 require_once __DIR__ . '/../includes/core/orders.php';
+require_once __DIR__ . '/../includes/core/fee.php';
+require_once __DIR__ . '/../includes/core/schedule.php';
+require_once __DIR__ . '/../includes/core/sla.php';
+require_once __DIR__ . '/../includes/core/subscriptions.php';
+require_once __DIR__ . '/../includes/frontend/upgrade.php';
 require_once __DIR__ . '/../includes/frontend/fees.php';
 require_once __DIR__ . '/../includes/frontend/shipping.php';
 require_once __DIR__ . '/../includes/api/rest-controller.php';
@@ -334,6 +405,7 @@ require_once __DIR__ . '/../includes/core/limits.php';
 require_once __DIR__ . '/../includes/frontend/cart-button.php';
 require_once __DIR__ . '/../includes/admin/order-list.php';
 require_once __DIR__ . '/../includes/admin/wc-settings-tab.php';
+require_once __DIR__ . '/../includes/admin/reports.php';
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -365,6 +437,13 @@ function wpp_reset(): void {
     $GLOBALS['_wpp_order_query_pages']    = [];
     $GLOBALS['_wpp_wc_get_orders_throws'] = false;
     $GLOBALS['_wpp_transients']           = [];
+    $GLOBALS['_wpp_current_user_roles']   = [];
+    $GLOBALS['_wpp_logged_in']            = false;
+    $GLOBALS['_wpp_users']                = [];
+    $GLOBALS['_wpp_post_meta']            = [];
+    $GLOBALS['_wpp_product_terms']        = [];
+    $GLOBALS['_wpp_term_children']        = [];
+    $GLOBALS['_wpp_cart_items']           = [];
     $_POST                                = [];
     WooCommerce_Priority_Processing::reset_for_tests();
 }

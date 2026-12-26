@@ -1,4 +1,5 @@
 {
+  "$schema": "https://schemas.wp.org/trunk/wp-env.json",
   "phpVersion": "8.4",
   "testsEnvironment": false,
   "plugins": [
@@ -9,5 +10,11 @@
     "WP_DEBUG": true,
     "WP_DEBUG_LOG": true,
     "SCRIPT_DEBUG": true
+  },
+  "mappings": {
+    "wp-content/mu-plugins": "./tests/e2e/mu-plugins"
+  },
+  "lifecycleScripts": {
+    "afterStart": "wp-env run cli wp core update-db && wp-env run cli wp wc update"
   }
 }

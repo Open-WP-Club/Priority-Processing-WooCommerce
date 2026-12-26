@@ -1,8 +1,13 @@
 # Patched same-major versions for dependencies pinned by wp-env / Playground.
 overrides:
   ajv: ^8.20.0
-  qs: ^6.16.0
-  ws: ^8.22.0
+  body-parser: ^1.20.9
+  cross-spawn: ^7.1.2
+  fast-uri: ^3.1.9
+  fast-xml-parser: ^5.12.2
+  qs: ^6.17.2
+  semver: ^7.8.6
+  ws: ^8.23.4
 
 allowBuilds:
   fs-ext-extra-prebuilt: true

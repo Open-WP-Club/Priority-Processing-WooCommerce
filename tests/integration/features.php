@@ -187,7 +187,7 @@ try {
 		}
 	}
 	wpp_feature_assert( null !== $page, 'The Priority Processing tab is registered in WooCommerce settings.' );
-	wpp_feature_assert( array( '', 'access', 'display', 'messages', 'badge', 'statistics' ) === array_keys( $page->get_sections() ), 'The tab exposes all sections.' );
+	wpp_feature_assert( array( '', 'pricing', 'schedule', 'orders', 'access', 'display', 'messages', 'badge', 'statistics' ) === array_keys( $page->get_sections() ), 'The tab exposes all sections.' );
 
 	$_POST = array(
 		'wpp_enabled'              => '1',

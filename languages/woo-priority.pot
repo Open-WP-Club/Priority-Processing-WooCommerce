@@ -2,39 +2,40 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Priority Processing 1.9.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-priority\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-28T19:42:07+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-26T08:47:05+00:00\n"
+"Project-Id-Version: WooCommerce Priority Processing 1.10.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-priority\n"
 "X-Domain: woo-priority\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:3
 msgid "WooCommerce Priority Processing"
 msgstr ""
 
 #. Description of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:5
 msgid "Add priority processing and express shipping option at checkout"
 msgstr ""
 
 #. Author of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:7
 msgid "OpenWPClub.com"
 msgstr ""
 
 #. Author URI of the plugin
-#: woocommerce-priority-processing.php
+#: woocommerce-priority-processing.php:8
 msgid "https://openwpclub.com"
 msgstr ""
 
 #: includes/admin/class-wc-settings-priority.php:20
+#: includes/admin/order-list.php:321
 #: includes/core/orders.php:49
 msgid "Priority Processing"
 msgstr ""
@@ -86,6 +87,26 @@ msgid "This Month"
 msgstr ""
 
 #: includes/admin/dashboard.php:109
+msgid "Fee Revenue This Month"
+msgstr ""
+
+#: includes/admin/dashboard.php:115
+msgid "Priority Rate (30 days)"
+msgstr ""
+
+#: includes/admin/dashboard.php:121
+msgid "Avg. Time to Complete: Priority (30 days)"
+msgstr ""
+
+#: includes/admin/dashboard.php:127
+msgid "Avg. Time to Complete: Standard (30 days)"
+msgstr ""
+
+#: includes/admin/dashboard.php:133
+msgid "Overdue Priority Orders"
+msgstr ""
+
+#: includes/admin/dashboard.php:139
 msgid "Last Updated"
 msgstr ""
 
@@ -113,44 +134,53 @@ msgstr ""
 msgid "Failed to refresh statistics. Please try again."
 msgstr ""
 
-#: includes/admin/order-list.php:76
+#: includes/admin/order-list.php:88
 msgid "Priority: All"
 msgstr ""
 
-#: includes/admin/order-list.php:77
+#: includes/admin/order-list.php:89
 msgid "Priority only"
 msgstr ""
 
-#: includes/admin/order-list.php:78
+#: includes/admin/order-list.php:90
 msgid "Not priority"
 msgstr ""
 
-#: includes/admin/order-list.php:186
+#: includes/admin/order-list.php:93
+msgid "Overdue priority"
+msgstr ""
+
+#: includes/admin/order-list.php:302
+#: includes/admin/order-list.php:306
+msgid "Priority"
+msgstr ""
+
+#: includes/admin/order-list.php:364
 msgid "Mark as priority"
 msgstr ""
 
-#: includes/admin/order-list.php:187
+#: includes/admin/order-list.php:365
 msgid "Remove priority"
 msgstr ""
 
-#: includes/admin/order-list.php:251
+#: includes/admin/order-list.php:429
 msgid "No orders were changed. The selected orders already have priority or cannot be modified."
 msgstr ""
 
 #. translators: %d: number of orders
-#: includes/admin/order-list.php:255
+#: includes/admin/order-list.php:433
 #, php-format
 msgid "%d order marked as priority."
 msgid_plural "%d orders marked as priority."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/order-list.php:263
+#: includes/admin/order-list.php:441
 msgid "No orders were changed. The selected orders do not have priority or cannot be modified."
 msgstr ""
 
 #. translators: %d: number of orders
-#: includes/admin/order-list.php:267
+#: includes/admin/order-list.php:445
 #, php-format
 msgid "Priority removed from %d order."
 msgid_plural "Priority removed from %d orders."
@@ -158,220 +188,391 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/wc-settings-tab.php:94
-#: includes/admin/wc-settings-tab.php:131
+#: includes/admin/wc-settings-tab.php:140
 msgid "General"
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:95
-#: includes/admin/wc-settings-tab.php:195
-msgid "Access"
+#: includes/admin/wc-settings-tab.php:213
+msgid "Fee Rules"
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:96
-#: includes/admin/wc-settings-tab.php:234
-#: includes/admin/wc-settings-tab.php:317
-msgid "Display"
+#: includes/admin/wc-settings-tab.php:295
+msgid "Schedule"
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:97
-msgid "Messages"
+#: includes/admin/wc-settings-tab.php:342
+msgid "Order Handling"
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:98
-#: includes/admin/wc-settings-tab.php:355
-msgid "Customer Account Badge"
+#: includes/admin/wc-settings-tab.php:390
+msgid "Access"
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:99
+#: includes/admin/wc-settings-tab.php:429
+#: includes/admin/wc-settings-tab.php:512
+msgid "Display"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:100
+msgid "Messages"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:101
+#: includes/admin/wc-settings-tab.php:550
+msgid "Customer Account Badge"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:102
 msgid "Statistics"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:136
+#: includes/admin/wc-settings-tab.php:145
 msgid "Enable Feature"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:140
+#: includes/admin/wc-settings-tab.php:149
 msgid "Enable or disable the priority processing option at checkout"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:143
+#: includes/admin/wc-settings-tab.php:152
 msgid "Additional Fee"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:147
-msgid "Amount to charge for priority processing and express shipping"
+#: includes/admin/wc-settings-tab.php:156
+msgid "Amount to charge for priority processing and express shipping. Used when the fee type (Fee Rules) is a fixed amount."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:151
+#: includes/admin/wc-settings-tab.php:160
 msgid "Fee Label"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:155
+#: includes/admin/wc-settings-tab.php:164
 msgid "How the fee appears in cart totals and order summaries"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:158
+#: includes/admin/wc-settings-tab.php:167
 msgid "Minimum Order Amount"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:162
+#: includes/admin/wc-settings-tab.php:171
 msgid "Minimum cart subtotal required to show the priority option. Set to 0 to disable."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:166
+#: includes/admin/wc-settings-tab.php:175
 msgid "Daily Limit"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:170
+#: includes/admin/wc-settings-tab.php:179
 msgid "Maximum number of priority orders per day. Once reached, the option is hidden or disabled for customers. Set to 0 for unlimited."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:174
+#: includes/admin/wc-settings-tab.php:183
 msgid "Same-Day Cutoff Time"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:178
+#: includes/admin/wc-settings-tab.php:187
 msgid "Show a live countdown at checkout until this time (store timezone). Leave empty to disable."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:200
-msgid "Allowed User Roles"
-msgstr ""
-
-#: includes/admin/wc-settings-tab.php:207
-msgid "Select which user roles can access the priority processing option. Shop Managers and Administrators always have access."
-msgstr ""
-
-#: includes/admin/wc-settings-tab.php:211
-msgid "Guest Access"
-msgstr ""
-
 #: includes/admin/wc-settings-tab.php:215
-msgid "Allow non-logged-in users (guests) to access priority processing option"
+msgid "How much priority processing costs, when it is free and which products cannot get it. Coupons get a \"Free priority processing\" checkbox and products an \"Exclude from priority processing\" checkbox on their General tab."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:218
-msgid "Current Access"
+#: includes/admin/wc-settings-tab.php:219
+msgid "Fee Type"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:239
-msgid "Section Title"
+#: includes/admin/wc-settings-tab.php:224
+msgid "Fixed amount (General > Additional Fee)"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:243
-msgid "Heading shown above the priority processing option"
+#: includes/admin/wc-settings-tab.php:225
+msgid "Percentage of the products subtotal"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:246
-msgid "Checkbox Label"
+#: includes/admin/wc-settings-tab.php:229
+msgid "Percentage"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:251
-msgid "Text displayed next to the checkbox option"
+#: includes/admin/wc-settings-tab.php:233
+msgid "Percent of the products subtotal charged when the fee type is a percentage."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:254
-msgid "Help Text"
+#: includes/admin/wc-settings-tab.php:237
+msgid "Minimum Fee"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:259
-msgid "Additional explanation shown below the checkbox"
+#: includes/admin/wc-settings-tab.php:241
+msgid "Lowest percentage fee. Set to 0 for no minimum."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:262
-msgid "Cart Page Button"
+#: includes/admin/wc-settings-tab.php:245
+msgid "Maximum Fee"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:266
-msgid "Show a one-click priority toggle on the cart page"
+#: includes/admin/wc-settings-tab.php:249
+msgid "Highest percentage fee. Set to 0 for no maximum."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:280
-msgid "Always show"
+#: includes/admin/wc-settings-tab.php:253
+msgid "Free Above Subtotal"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:281
-msgid "Only when cart subtotal is at least the threshold"
+#: includes/admin/wc-settings-tab.php:257
+msgid "Priority processing is free when the products subtotal reaches this amount. Customers below it see a hint. Set to 0 to disable."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:286
-msgid "Motivational Messages"
+#: includes/admin/wc-settings-tab.php:261
+msgid "Free for Roles"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:288
-msgid "Show a randomly picked upsell message on the cart page and on product pages to nudge shoppers toward Priority Processing. Enable each location once you have reviewed the wording below."
+#: includes/admin/wc-settings-tab.php:268
+msgid "Logged-in customers with one of these roles get priority processing for free (for example wholesale or VIP roles)."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:295
-msgid "Cart Page Message"
+#: includes/admin/wc-settings-tab.php:272
+msgid "Excluded Categories"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:296
-msgid "Shown under the products table on the cart page."
+#: includes/admin/wc-settings-tab.php:279
+msgid "The priority option is hidden when the cart holds a product from one of these categories (subcategories included), e.g. pre-orders or made-to-order items."
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:297
-msgid "Cart Messages"
+msgid "Days on which orders are dispatched. Orders placed after the same-day cutoff (General), on a day off or on a holiday ship on the next working day."
 msgstr ""
 
 #: includes/admin/wc-settings-tab.php:301
+msgid "Working Days"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:308
+msgid "Leave empty to treat every day as a working day."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:312
+msgid "Holidays"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:319
+msgid "One date per line: YYYY-MM-DD for a single day or MM-DD for a holiday every year."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:323
+msgid "Show Dispatch Date"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:327
+msgid "Show the estimated dispatch date for priority orders at checkout and on the thank-you page"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:347
+msgid "Handling Time Goal (hours)"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:351
+msgid "Priority orders still Processing or On hold after this many hours are flagged as overdue on the orders list, with a warning in the admin. Set to 0 to disable."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:355
+msgid "Open Priority Orders First"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:359
+msgid "List Processing and On hold priority orders at the top of the orders list (unless you sort by a column)"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:362
+msgid "Refund Fee on Removal"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:366
+msgid "When you remove priority from a paid order, refund the fee (through the payment gateway when it supports refunds) instead of only deleting the fee line"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:369
+msgid "Upgrade After Purchase"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:373
+msgid "Let logged-in customers add priority to a Processing or On hold order from My Account. They pay the fee as a separate small order."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:395
+msgid "Allowed User Roles"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:402
+msgid "Select which user roles can access the priority processing option. Shop Managers and Administrators always have access."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:406
+msgid "Guest Access"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:410
+msgid "Allow non-logged-in users (guests) to access priority processing option"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:413
+msgid "Current Access"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:434
+msgid "Section Title"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:438
+msgid "Heading shown above the priority processing option"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:441
+msgid "Checkbox Label"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:446
+msgid "Text displayed next to the checkbox option"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:449
+msgid "Help Text"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:454
+msgid "Additional explanation shown below the checkbox"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:457
+msgid "Cart Page Button"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:461
+msgid "Show a one-click priority toggle on the cart page"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:475
+msgid "Always show"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:476
+msgid "Only when cart subtotal is at least the threshold"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:481
+msgid "Motivational Messages"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:483
+msgid "Show a randomly picked upsell message on the cart page and on product pages to nudge shoppers toward Priority Processing. Enable each location once you have reviewed the wording below."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:490
+msgid "Cart Page Message"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:491
+msgid "Shown under the products table on the cart page."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:492
+msgid "Cart Messages"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php:496
 msgid "Product Page Message"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:302
+#: includes/admin/wc-settings-tab.php:497
 msgid "Shown under the \"Add to cart\" button on single product pages."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:303
+#: includes/admin/wc-settings-tab.php:498
 msgid "Product Messages"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:324
+#: includes/admin/wc-settings-tab.php:519
 msgid "Subtotal Threshold"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:336
+#: includes/admin/wc-settings-tab.php:531
 msgid "One message per line. A random one is shown on each page load."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:357
+#: includes/admin/wc-settings-tab.php:552
 msgid "Show a confirmation badge on the order details view in My Account, so customers can see the priority status when they revisit an order later (the checkout thank-you page already shows its own confirmation message)."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:361
+#: includes/admin/wc-settings-tab.php:556
 msgid "Enable Badge"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:365
+#: includes/admin/wc-settings-tab.php:560
 msgid "Shown on orders with priority processing when viewed via My Account > Orders."
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:368
+#: includes/admin/wc-settings-tab.php:563
 msgid "Badge Label"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:374
+#: includes/admin/wc-settings-tab.php:569
 msgid "Badge Message"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:393
+#: includes/admin/wc-settings-tab.php:588
 msgid "Priority Processing Statistics"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:523
+#: includes/admin/wc-settings-tab.php:732
 msgid "Priority processing is available to:"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:530
+#: includes/admin/wc-settings-tab.php:739
 msgid "No users currently have access to priority processing"
 msgstr ""
 
-#: includes/admin/wc-settings-tab.php:532
+#: includes/admin/wc-settings-tab.php:741
 msgid "Reflects the saved settings: who can currently see and use the priority processing option"
 msgstr ""
 
 #: includes/api/rest-controller.php:97
 msgid "Statistics refreshed successfully"
+msgstr ""
+
+#. translators: %s: formatted subtotal
+#: includes/core/fee.php:214
+#, php-format
+msgid "Free for orders over %s"
+msgstr ""
+
+#: includes/core/fee.php:301
+msgid "Priority processing is not available for some of the products in your cart."
+msgstr ""
+
+#: includes/core/fee.php:309
+#: includes/frontend/blocks-integration.php:342
+#: includes/frontend/cart-button.php:234
+msgid "(Free)"
+msgstr ""
+
+#: includes/core/fee.php:329
+msgid "Free priority processing"
+msgstr ""
+
+#: includes/core/fee.php:330
+msgid "Check this box if the coupon makes priority processing free."
+msgstr ""
+
+#: includes/core/fee.php:363
+msgid "Exclude from priority processing"
+msgstr ""
+
+#: includes/core/fee.php:364
+msgid "Hide the priority processing option when this product is in the cart."
 msgstr ""
 
 #: includes/core/limits.php:132
@@ -382,132 +583,182 @@ msgstr ""
 msgid "This order has priority processing and express shipping"
 msgstr ""
 
-#: includes/core/orders.php:138
-#: includes/core/orders.php:148
+#: includes/core/orders.php:145
+#: includes/core/orders.php:155
 msgid "⚡ Priority Processing"
 msgstr ""
 
-#: includes/core/orders.php:203
-#: includes/core/orders.php:517
+#: includes/core/orders.php:214
+#: includes/core/orders.php:703
 msgid "Priority Processing Active"
 msgstr ""
 
 #. translators: %s: formatted fee price
-#: includes/core/orders.php:207
+#: includes/core/orders.php:218
 #, php-format
 msgid "Fee: %s"
 msgstr ""
 
-#: includes/core/orders.php:214
-#: includes/frontend/cart-button.php:153
-#: includes/frontend/cart-button.php:241
+#. translators: %s: order number
+#: includes/core/orders.php:224
+#, php-format
+msgid "Added after purchase, paid with order #%s"
+msgstr ""
+
+#. translators: %s: "today", "tomorrow" or a date
+#: includes/core/orders.php:230
+#, php-format
+msgid "Dispatch by: %s"
+msgstr ""
+
+#: includes/core/orders.php:240
+#: includes/frontend/cart-button.php:154
+#: includes/frontend/cart-button.php:248
 msgid "Remove Priority Processing"
 msgstr ""
 
-#: includes/core/orders.php:220
+#: includes/core/orders.php:243
+msgid "The priority fee will be refunded to the customer."
+msgstr ""
+
+#: includes/core/orders.php:249
 msgid "Standard Processing"
 msgstr ""
 
 #. translators: %s: formatted fee price
-#: includes/core/orders.php:227
+#: includes/core/orders.php:256
 #, php-format
 msgid "Add Priority Processing (+%s)"
 msgstr ""
 
 #. translators: %s: formatted new total
-#: includes/core/orders.php:233
+#: includes/core/orders.php:262
 #, php-format
 msgid "New total: %s"
 msgstr ""
 
-#: includes/core/orders.php:238
+#: includes/core/orders.php:267
 msgid "Cannot modify completed/cancelled orders"
 msgstr ""
 
-#: includes/core/orders.php:245
+#: includes/core/orders.php:274
 msgid "Processing..."
 msgstr ""
 
-#: includes/core/orders.php:256
+#: includes/core/orders.php:285
 msgid "Permission denied"
 msgstr ""
 
-#: includes/core/orders.php:260
+#: includes/core/orders.php:289
 msgid "Invalid nonce"
 msgstr ""
 
-#: includes/core/orders.php:267
+#: includes/core/orders.php:296
 msgid "Invalid parameters"
 msgstr ""
 
-#: includes/core/orders.php:272
+#: includes/core/orders.php:301
 msgid "Order not found"
 msgstr ""
 
-#: includes/core/orders.php:276
+#: includes/core/orders.php:305
 msgid "Cannot modify this order status"
 msgstr ""
 
-#: includes/core/orders.php:284
+#: includes/core/orders.php:313
 msgid "Order already has priority processing"
 msgstr ""
 
-#: includes/core/orders.php:288
+#: includes/core/orders.php:317
 msgid "Order already has a priority processing fee"
 msgstr ""
 
-#: includes/core/orders.php:291
+#: includes/core/orders.php:320
 msgid "Priority processing added successfully!"
 msgstr ""
 
-#: includes/core/orders.php:293
+#: includes/core/orders.php:322
 msgid "Priority processing removed successfully!"
 msgstr ""
 
-#: includes/core/orders.php:309
+#: includes/core/orders.php:342
 msgid "An error occurred while updating the order"
 msgstr ""
 
 #. translators: 1: user display name, 2: formatted fee
-#: includes/core/orders.php:361
+#: includes/core/orders.php:396
 #, php-format
 msgid "⚡ Priority processing added by %1$s via bulk action. Fee: %2$s"
 msgstr ""
 
 #. translators: 1: user display name, 2: formatted fee
-#: includes/core/orders.php:367
+#: includes/core/orders.php:402
 #, php-format
 msgid "⚡ Priority processing added by %1$s. Fee: %2$s"
 msgstr ""
 
 #. translators: %s: user display name
-#: includes/core/orders.php:397
+#: includes/core/orders.php:440
 #, php-format
 msgid "❌ Priority processing removed by %s via bulk action"
 msgstr ""
 
 #. translators: %s: user display name
-#: includes/core/orders.php:402
+#: includes/core/orders.php:445
 #, php-format
 msgid "❌ Priority processing removed by %s"
 msgstr ""
 
-#: includes/core/orders.php:465
+#. translators: %s: order number
+#: includes/core/orders.php:517
+#, php-format
+msgid "Priority fee refunded on upgrade order #%s."
+msgstr ""
+
+#: includes/core/orders.php:569
+msgid "Priority processing removed"
+msgstr ""
+
+#. translators: %s: error message from WooCommerce or the payment gateway
+#: includes/core/orders.php:581
+#, php-format
+msgid "The priority fee could not be refunded: %s"
+msgstr ""
+
+#. translators: %s: formatted amount
+#: includes/core/orders.php:591
+#, php-format
+msgid "Priority fee of %s refunded through the payment gateway."
+msgstr ""
+
+#. translators: %s: formatted amount
+#: includes/core/orders.php:596
+#, php-format
+msgid "Refund of %s recorded for the priority fee. The payment method cannot refund automatically, so return the money to the customer manually."
+msgstr ""
+
+#: includes/core/orders.php:640
 msgid "Error:"
 msgstr ""
 
-#: includes/core/orders.php:466
+#: includes/core/orders.php:641
 msgid "Connection error. Please try again."
 msgstr ""
 
-#: includes/core/orders.php:491
+#: includes/core/orders.php:666
 msgid "Priority Processing Activated!"
 msgstr ""
 
 #. translators: %s: fee label
-#: includes/core/orders.php:497
+#: includes/core/orders.php:672
 #, php-format
 msgid "Your order includes %s. We'll process and ship your order as quickly as possible!"
+msgstr ""
+
+#. translators: %s: "today", "tomorrow" or a date such as "Monday, 29 December"
+#: includes/core/orders.php:684
+#, php-format
+msgid "Estimated dispatch: %s"
 msgstr ""
 
 #: includes/core/permissions.php:180
@@ -518,7 +769,53 @@ msgstr ""
 msgid "Guest Users"
 msgstr ""
 
-#: includes/core/statistics.php:263
+#: includes/core/schedule.php:133
+msgid "today"
+msgstr ""
+
+#: includes/core/schedule.php:136
+msgid "tomorrow"
+msgstr ""
+
+#. translators: %s: "today", "tomorrow" or a date such as "Monday, 29 December"
+#: includes/core/schedule.php:156
+#, php-format
+msgid "Estimated dispatch with priority: %s"
+msgstr ""
+
+#: includes/core/sla.php:85
+#, php-format
+msgid "Overdue: waiting %s"
+msgstr ""
+
+#: includes/core/sla.php:87
+#, php-format
+msgid "Waiting %s"
+msgstr ""
+
+#. translators: 1: number of orders, 2: number of hours
+#: includes/core/sla.php:164
+#, php-format
+msgid "%1$d priority order has been waiting longer than %2$d hours."
+msgid_plural "%1$d priority orders have been waiting longer than %2$d hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/core/sla.php:175
+msgid "Show them"
+msgstr ""
+
+#: includes/core/statistics.php:314
+#, php-format
+msgid "%s days"
+msgstr ""
+
+#: includes/core/statistics.php:316
+#, php-format
+msgid "%s h"
+msgstr ""
+
+#: includes/core/statistics.php:401
 msgid "Statistics updated successfully"
 msgstr ""
 
@@ -550,192 +847,327 @@ msgstr ""
 msgid "Priority status updated"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:148
-#: includes/frontend/blocks-integration.php:316
-#: includes/frontend/checkout.php:226
-#: includes/frontend/fees.php:86
-#: woocommerce-priority-processing.php:320
-#: woocommerce-priority-processing.php:381
+#: includes/frontend/blocks-integration.php:156
+#: includes/frontend/blocks-integration.php:345
+#: includes/frontend/checkout.php:255
+#: includes/frontend/fees.php:91
+#: includes/frontend/upgrade.php:237
+#: woocommerce-priority-processing.php:370
 msgid "Priority Processing & Express Shipping"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:149
-#: includes/frontend/blocks-integration.php:317
-#: includes/frontend/checkout.php:46
-#: woocommerce-priority-processing.php:321
-#: woocommerce-priority-processing.php:382
+#: includes/frontend/blocks-integration.php:157
+#: includes/frontend/blocks-integration.php:346
+#: includes/frontend/checkout.php:47
+#: woocommerce-priority-processing.php:371
 msgid "Express Options"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:150
-#: includes/frontend/blocks-integration.php:318
-#: includes/frontend/checkout.php:48
-#: woocommerce-priority-processing.php:318
-#: woocommerce-priority-processing.php:379
+#: includes/frontend/blocks-integration.php:158
+#: includes/frontend/blocks-integration.php:347
+#: includes/frontend/checkout.php:49
+#: woocommerce-priority-processing.php:368
 msgid "Priority processing + Express shipping"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:151
-#: includes/frontend/blocks-integration.php:319
-#: includes/frontend/cart-button.php:154
-#: includes/frontend/cart-button.php:239
-#: includes/frontend/checkout.php:49
-#: woocommerce-priority-processing.php:319
-#: woocommerce-priority-processing.php:380
+#: includes/frontend/blocks-integration.php:159
+#: includes/frontend/blocks-integration.php:348
+#: includes/frontend/cart-button.php:155
+#: includes/frontend/cart-button.php:246
+#: includes/frontend/checkout.php:50
+#: woocommerce-priority-processing.php:369
 msgid "Your order will be processed with priority and shipped via express delivery"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:164
+#: includes/frontend/blocks-integration.php:172
 msgid "Same-day cutoff notice"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:169
+#: includes/frontend/blocks-integration.php:177
 msgid "Cutoff timestamp in milliseconds"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:174
+#: includes/frontend/blocks-integration.php:182
 msgid "Whether priority processing is available"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:179
+#: includes/frontend/blocks-integration.php:187
 msgid "Whether the daily priority limit has been reached"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:184
+#: includes/frontend/blocks-integration.php:192
 msgid "Notice shown when the daily priority limit is reached"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:189
-#: includes/frontend/cart-button.php:178
+#: includes/frontend/blocks-integration.php:197
+#: includes/frontend/cart-button.php:179
 msgid "Whether priority processing is currently active"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:194
-#: includes/frontend/cart-button.php:183
+#: includes/frontend/blocks-integration.php:202
+msgid "Notice shown when the cart holds a product excluded from priority processing"
+msgstr ""
+
+#: includes/frontend/blocks-integration.php:207
+msgid "Whether priority processing is free for this cart"
+msgstr ""
+
+#: includes/frontend/blocks-integration.php:212
+msgid "Hint about free priority processing"
+msgstr ""
+
+#: includes/frontend/blocks-integration.php:217
+msgid "Estimated dispatch date notice"
+msgstr ""
+
+#: includes/frontend/blocks-integration.php:222
+#: includes/frontend/cart-button.php:184
 msgid "Priority processing fee amount"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:199
+#: includes/frontend/blocks-integration.php:227
 msgid "Fee label text"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:204
+#: includes/frontend/blocks-integration.php:232
 msgid "Section title"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:209
+#: includes/frontend/blocks-integration.php:237
 msgid "Checkbox label text"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:214
-#: includes/frontend/cart-button.php:189
+#: includes/frontend/blocks-integration.php:242
+#: includes/frontend/cart-button.php:191
 msgid "Description text"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:230
+#: includes/frontend/blocks-integration.php:258
 msgid "Eligible cart motivational message"
 msgstr ""
 
-#: includes/frontend/blocks-integration.php:311
-#: includes/frontend/cart-button.php:286
+#: includes/frontend/blocks-integration.php:339
+#: includes/frontend/cart-button.php:297
 msgid "Unable to update priority processing. Please try again."
 msgstr ""
 
 #. translators: %s: formatted fee amount
-#: includes/frontend/blocks-integration.php:313
+#: includes/frontend/blocks-integration.php:341
 #, php-format
 msgid "(+%s added to shipping)"
 msgstr ""
 
-#: includes/frontend/cart-button.php:152
-#: includes/frontend/cart-button.php:242
+#: includes/frontend/cart-button.php:153
+#: includes/frontend/cart-button.php:249
 msgid "Add Priority Processing"
 msgstr ""
 
-#: includes/frontend/cart-button.php:173
+#: includes/frontend/cart-button.php:174
 msgid "Whether the cart page toggle may be shown"
 msgstr ""
 
-#: includes/frontend/cart-button.php:187
+#: includes/frontend/cart-button.php:188
+msgid "Shown instead of the price when priority processing is free"
+msgstr ""
+
+#: includes/frontend/cart-button.php:189
 msgid "Label for adding priority processing"
 msgstr ""
 
-#: includes/frontend/cart-button.php:188
+#: includes/frontend/cart-button.php:190
 msgid "Label for removing priority processing"
 msgstr ""
 
-#. translators: 1: hours 2: minutes
-#: includes/frontend/checkout.php:166
+#: includes/frontend/checkout.php:181
 #, php-format
 msgid "Order in the next %1$dh %2$dm for same-day priority"
 msgstr ""
 
-#. translators: %d: minutes
-#: includes/frontend/checkout.php:168
+#: includes/frontend/checkout.php:183
 #, php-format
 msgid "Order in the next %d minutes for same-day priority"
 msgstr ""
 
-#: includes/frontend/checkout.php:177
+#: includes/frontend/checkout.php:194
 msgid "Same-day priority cutoff has passed — next-day priority available"
 msgstr ""
 
-#: includes/frontend/checkout.php:229
+#: includes/frontend/checkout.php:196
+msgid "Priority orders placed now ship tomorrow"
+msgstr ""
+
+#. translators: %s: weekday and date, e.g. "Monday, 29 December"
+#: includes/frontend/checkout.php:200
+#, php-format
+msgid "Priority orders placed now ship on %s"
+msgstr ""
+
+#: includes/frontend/checkout.php:258
 msgid "Unknown error"
 msgstr ""
 
-#: includes/frontend/checkout.php:230
+#: includes/frontend/checkout.php:259
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: includes/frontend/messages.php:254
+#: includes/frontend/messages.php:269
 msgid "⚡ Skip the line — add Priority Processing and get your order moving before everyone else's."
 msgstr ""
 
-#: includes/frontend/messages.php:255
+#: includes/frontend/messages.php:270
 msgid "🚀 Time is money. Priority Processing means days less waiting."
 msgstr ""
 
-#: includes/frontend/messages.php:256
+#: includes/frontend/messages.php:271
 msgid "📦 Your order could be on its way faster — just add Priority Processing."
 msgstr ""
 
-#: includes/frontend/messages.php:257
+#: includes/frontend/messages.php:272
 msgid "🔥 Priority customers get their orders out about 2x faster on average."
 msgstr ""
 
-#: includes/frontend/messages.php:258
+#: includes/frontend/messages.php:273
 msgid "🎯 Need it now, not next week? Priority Processing is for you."
 msgstr ""
 
-#: includes/frontend/messages.php:259
+#: includes/frontend/messages.php:274
 msgid "⏱ Every minute you wait is a minute you didn't have to. Speed things up with one click."
 msgstr ""
 
-#: includes/frontend/messages.php:273
+#: includes/frontend/messages.php:288
 msgid "⚡ In a hurry for this one? Add Priority Processing at checkout and get it first."
 msgstr ""
 
-#: includes/frontend/messages.php:274
+#: includes/frontend/messages.php:289
 msgid "🚀 Don't want to wait? Turn on Priority Processing on the next step."
 msgstr ""
 
-#: includes/frontend/messages.php:275
+#: includes/frontend/messages.php:290
 msgid "🎁 This item is in high demand — Priority Processing helps make sure it reaches you faster."
 msgstr ""
 
-#: includes/frontend/messages.php:276
+#: includes/frontend/messages.php:291
 msgid "🏆 Our VIP customers choose Priority Processing. Why not you?"
 msgstr ""
 
-#: includes/frontend/messages.php:277
+#: includes/frontend/messages.php:292
 msgid "📦 Ready to ship the moment you order — with Priority Processing."
 msgstr ""
 
-#: includes/frontend/messages.php:278
+#: includes/frontend/messages.php:293
 msgid "⏳ Every extra day of waiting is a day too many. Speed it up with Priority Processing."
 msgstr ""
 
-#: woocommerce-priority-processing.php:302
+#: includes/frontend/upgrade.php:116
+msgid "Need it faster?"
+msgstr ""
+
+#. translators: %s: formatted fee
+#: includes/frontend/upgrade.php:123
+#, php-format
+msgid "Add priority processing to this order for %s. We will handle it ahead of standard orders."
+msgstr ""
+
+#: includes/frontend/upgrade.php:126
+msgid "Priority processing is free for this order. We will handle it ahead of standard orders."
+msgstr ""
+
+#: includes/frontend/upgrade.php:131
+msgid "Complete the priority payment"
+msgstr ""
+
+#: includes/frontend/upgrade.php:137
+msgid "Add priority processing"
+msgstr ""
+
+#: includes/frontend/upgrade.php:156
+msgid "Add priority"
+msgstr ""
+
+#: includes/frontend/upgrade.php:179
+msgid "Priority processing can no longer be added to this order."
+msgstr ""
+
+#: includes/frontend/upgrade.php:193
+msgid "Priority processing was added to your order."
+msgstr ""
+
+#: includes/frontend/upgrade.php:202
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#. translators: 1: fee label, 2: order number
+#: includes/frontend/upgrade.php:236
+#, php-format
+msgid "%1$s (order #%2$s)"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/frontend/upgrade.php:254
+#, php-format
+msgid "Priority processing upgrade for order #%s. Paying this order adds priority processing to it."
+msgstr ""
+
+#. translators: %s: order number
+#: includes/frontend/upgrade.php:297
+#, php-format
+msgid "Upgrade order #%s was paid, but this order already had priority processing. Consider refunding the upgrade order."
+msgstr ""
+
+#: includes/frontend/upgrade.php:308
+msgid "Priority upgrade applied."
+msgstr ""
+
+#. translators: 1: order number, 2: formatted fee
+#: includes/frontend/upgrade.php:334
+#, php-format
+msgid "⚡ Priority processing added by the customer after purchase (upgrade order #%1$s, %2$s)."
+msgstr ""
+
+#: includes/frontend/upgrade.php:338
+msgid "⚡ Priority processing added by the customer after purchase (free)."
+msgstr ""
+
+#: woocommerce-priority-processing.php:310
 msgid "WooCommerce Priority Processing requires WooCommerce to be installed and active."
+msgstr ""
+
+#: includes/core/fee.php
+msgid "Standard"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php
+msgid "Fee Tax Status"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php
+msgid "Taxable"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php
+msgid "Not taxable"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php
+msgid "Whether tax is added to the priority fee. Applies when taxes are enabled in WooCommerce."
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php
+msgid "Fee Tax Class"
+msgstr ""
+
+#: includes/admin/wc-settings-tab.php
+msgid "Tax rate used for a taxable priority fee."
+msgstr ""
+
+#: includes/admin/reports.php
+msgid "Yes"
+msgstr ""
+
+#: includes/admin/reports.php
+msgid "No"
+msgstr ""
+
+#: includes/admin/reports.php
+msgid "All orders"
 msgstr ""

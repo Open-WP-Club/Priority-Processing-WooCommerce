@@ -53,7 +53,7 @@ class WCSettingsTabTest extends TestCase
     public function test_sections(): void
     {
         $this->assertSame(
-            ['', 'access', 'display', 'messages', 'badge', 'statistics'],
+            ['', 'pricing', 'schedule', 'orders', 'access', 'display', 'messages', 'badge', 'statistics'],
             array_keys(Admin_WC_Settings_Tab::get_sections())
         );
     }
@@ -91,6 +91,9 @@ class WCSettingsTabTest extends TestCase
             'wpp_cart_message_threshold', 'wpp_product_message_enabled', 'wpp_product_messages',
             'wpp_product_message_mode', 'wpp_product_message_threshold', 'wpp_account_badge_enabled',
             'wpp_account_badge_label', 'wpp_account_badge_message', 'wpp_daily_limit', 'wpp_cart_button_enabled',
+            'wpp_fee_type', 'wpp_fee_percent', 'wpp_fee_min', 'wpp_fee_max', 'wpp_free_threshold', 'wpp_free_roles',
+            'wpp_excluded_categories', 'wpp_working_days', 'wpp_holidays', 'wpp_dispatch_date_enabled',
+            'wpp_sla_hours', 'wpp_sort_priority_first', 'wpp_refund_on_remove', 'wpp_upgrade_enabled',
         ] as $option) {
             $this->assertContains($option, $ids, $option);
         }

@@ -63,6 +63,9 @@ class Core_Orders {
 		<style>
 			.wpp-priority-flash { color: #d63638; margin-right: 4px; animation: flash 2s infinite; }
 			.wpp-priority-order-number { color: #d63638 !important; font-weight: bold !important; }
+			.column-wpp_priority { width: 11ch; }
+			.wpp-col-priority small { color: #646970; display: block; }
+			.wpp-col-overdue, .wpp-col-overdue small { color: #d63638; font-weight: 600; display: block; }
 			@keyframes flash { 0%, 50% { opacity: 1; } 25%, 75% { opacity: 0.3; } }
 		</style>
 		<script>
@@ -70,11 +73,15 @@ class Core_Orders {
 			$('.wpp-priority-marker').each(function() {
 				var $marker = $(this);
 				var $orderCell = $marker.closest('tr').find('.order_number');
-				if ($orderCell.find('a').length) {
-					$orderCell.find('a').addClass('wpp-priority-order-number').prepend('<span class="wpp-priority-flash">⚡</span>');
-				} else {
-					$orderCell.find('strong').addClass('wpp-priority-order-number').prepend('<span class="wpp-priority-flash">⚡</span>');
+				// Only the order link: the cell also holds the "Preview" link, which got a second bolt.
+				var $target = $orderCell.find('a.order-view').first();
+				if (!$target.length) {
+					$target = $orderCell.find('a:not(.order-preview)').first();
 				}
+				if (!$target.length) {
+					$target = $orderCell.find('strong').first();
+				}
+				$target.addClass('wpp-priority-order-number').prepend('<span class="wpp-priority-flash">⚡</span>');
 				$marker.remove();
 			});
 		});
@@ -184,8 +191,12 @@ class Core_Orders {
 	private function get_priority_meta_box_inner_html( WC_Order $order ): string {
 		$order_id    = $order->get_id();
 		$has_priority = $order->get_meta( '_priority_processing' ) === 'yes';
-		$fee_amount  = get_option( 'wpp_fee_amount', '5.00' );
+		$fee_amount  = Core_Fee::get_order_amount( $order );
 		$fee_label   = get_option( 'wpp_fee_label', 'Priority Processing & Express Shipping' );
+		$dispatch    = Core_Schedule::get_order_dispatch_label( $order );
+		$waiting     = Core_Sla::get_waiting_label( $order );
+		$upgrade_id  = (int) $order->get_meta( Frontend_Upgrade::PARENT_META );
+		$will_refund = $has_priority && self::refund_applies( $order );
 
 		$existing_fee = null;
 		foreach ( $order->get_fees() as $fee ) {
@@ -207,12 +218,30 @@ class Core_Orders {
 						printf( esc_html__( 'Fee: %s', 'woo-priority' ), wc_price( $existing_fee->get_total() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					?></p>
 				<?php endif; ?>
+				<?php if ( $upgrade_id > 0 ) : ?>
+					<p><?php
+						/* translators: %s: order number */
+						printf( esc_html__( 'Added after purchase, paid with order #%s', 'woo-priority' ), esc_html( (string) $upgrade_id ) );
+					?></p>
+				<?php endif; ?>
+				<?php if ( $dispatch !== '' ) : ?>
+					<p><?php
+						/* translators: %s: "today", "tomorrow" or a date */
+						printf( esc_html__( 'Dispatch by: %s', 'woo-priority' ), esc_html( $dispatch ) );
+					?></p>
+				<?php endif; ?>
+				<?php if ( $waiting !== '' ) : ?>
+					<p class="<?php echo Core_Sla::is_overdue( $order ) ? 'wpp-overdue' : 'wpp-waiting'; ?>"><?php echo esc_html( $waiting ); ?></p>
+				<?php endif; ?>
 				<?php if ( $can_modify ) : ?>
 					<button type="button" id="wpp-remove-priority" class="button button-secondary"
 						data-order-id="<?php echo esc_attr( (string) $order_id ); ?>"
 						style="width: 100%; margin-top: 10px;">
 						<?php esc_html_e( 'Remove Priority Processing', 'woo-priority' ); ?>
 					</button>
+					<?php if ( $will_refund ) : ?>
+						<p style="font-size: 12px; color: #666; margin-top: 8px;"><?php esc_html_e( 'The priority fee will be refunded to the customer.', 'woo-priority' ); ?></p>
+					<?php endif; ?>
 				<?php endif; ?>
 			</div>
 		<?php else : ?>
@@ -261,7 +290,7 @@ class Core_Orders {
 		}
 
 		$order_id = intval( $_POST['order_id'] ?? 0 );
-		$action   = sanitize_text_field( $_POST['priority_action'] ?? '' );
+		$action   = sanitize_text_field( wp_unslash( $_POST['priority_action'] ?? '' ) );
 
 		if ( ! $order_id || ! in_array( $action, [ 'add', 'remove' ], true ) ) {
 			wp_send_json_error( __( 'Invalid parameters', 'woo-priority' ) );
@@ -304,6 +333,10 @@ class Core_Orders {
 				'meta_box_html' => $this->get_priority_meta_box_inner_html( $order ),
 			] );
 
+		} catch ( RuntimeException $e ) {
+			// Refund refused by the payment gateway: its message tells the merchant why.
+			wpp_log( 'Order Priority Toggle Error: ' . $e->getMessage() );
+			wp_send_json_error( $e->getMessage() );
 		} catch ( Exception $e ) {
 			wpp_log( 'Order Priority Toggle Error: ' . $e->getMessage() );
 			wp_send_json_error( __( 'An error occurred while updating the order', 'woo-priority' ) );
@@ -328,9 +361,10 @@ class Core_Orders {
 		}
 
 		$order_id     = $order->get_id();
-		$fee_amount   = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$fee_amount   = $action === 'add' ? Core_Fee::get_order_amount( $order ) : 0.0;
 		$fee_label    = (string) get_option( 'wpp_fee_label', 'Priority Processing & Express Shipping' );
 		$current_user = wp_get_current_user();
+		$refunded     = false;
 		$has_priority = $order->get_meta( '_priority_processing' ) === 'yes';
 
 		if ( $action === 'add' ) {
@@ -342,6 +376,7 @@ class Core_Orders {
 			$order->update_meta_data( '_requires_express_shipping', 'yes' );
 			$order->update_meta_data( '_priority_fee_amount', $fee_amount );
 			$order->update_meta_data( '_priority_service_level', 'express' );
+			Core_Schedule::stamp_order( $order );
 
 			if ( $fee_amount > 0 ) {
 				$fee = new WC_Order_Item_Fee();
@@ -349,6 +384,7 @@ class Core_Orders {
 				$fee->set_amount( $fee_amount );
 				$fee->set_total( $fee_amount );
 				$fee->set_order_id( $order_id );
+				Core_Fee::apply_tax_settings( $fee );
 				$fee->add_meta_data( Frontend_Fees::FEE_META_KEY, Frontend_Fees::FEE_META_VALUE, true );
 				$order->add_item( $fee );
 				wpp_log( "Added priority fee of {$fee_amount} to order #{$order_id}" );
@@ -371,23 +407,31 @@ class Core_Orders {
 				false
 			);
 		} else {
-			$priority_fee_ids = [];
+			$priority_fees = [];
 			foreach ( $order->get_fees() as $fee_id => $fee ) {
 				if ( Frontend_Fees::is_priority_fee( $fee, $fee_label ) ) {
-					$priority_fee_ids[] = $fee_id;
+					$priority_fees[ $fee_id ] = $fee;
 				}
 			}
-			if ( ! $has_priority && ! $priority_fee_ids ) {
+			if ( ! $has_priority && ! $priority_fees ) {
 				return false;
 			}
+
+			// Paid orders: refund the fee (setting) instead of deleting a line the customer paid for.
+			// Throws RuntimeException when the gateway refuses, leaving the order untouched.
+			$refunded = $this->refund_priority_fee( $order, $priority_fees );
 
 			$order->delete_meta_data( '_priority_processing' );
 			$order->delete_meta_data( '_requires_express_shipping' );
 			$order->delete_meta_data( '_priority_fee_amount' );
 			$order->delete_meta_data( '_priority_service_level' );
+			$order->delete_meta_data( Core_Schedule::DISPATCH_META );
+			$order->delete_meta_data( Frontend_Upgrade::PARENT_META );
 
-			foreach ( $priority_fee_ids as $fee_id ) {
-				$order->remove_item( $fee_id );
+			if ( ! $refunded ) {
+				foreach ( array_keys( $priority_fees ) as $fee_id ) {
+					$order->remove_item( $fee_id );
+				}
 			}
 
 			$order->add_order_note(
@@ -406,7 +450,10 @@ class Core_Orders {
 			);
 		}
 
-		$order->calculate_totals();
+		// A refund keeps the fee line, so the order total must stay as paid.
+		if ( ! $refunded ) {
+			$order->calculate_totals();
+		}
 		$order->save();
 
 		if ( function_exists( 'wc_delete_shop_order_transients' ) ) {
@@ -423,6 +470,135 @@ class Core_Orders {
 		wpp_log( "Priority processing {$action}ed for order #{$order_id} by {$current_user->display_name}" );
 
 		return true;
+	}
+
+	/**
+	 * Whether removing priority from this order refunds the fee (setting on and order paid)
+	 *
+	 * @param WC_Order $order Order to check.
+	 */
+	public static function refund_applies( WC_Order $order ): bool {
+		if ( get_option( 'wpp_refund_on_remove', '0' ) !== '1' || ! function_exists( 'wc_create_refund' ) ) {
+			return false;
+		}
+
+		$upgrade_id = (int) $order->get_meta( Frontend_Upgrade::PARENT_META );
+		if ( $upgrade_id > 0 ) {
+			$upgrade = wc_get_order( $upgrade_id );
+			return $upgrade instanceof WC_Order && $upgrade->is_paid() && $upgrade->get_remaining_refund_amount() > 0;
+		}
+
+		return method_exists( $order, 'is_paid' ) && $order->is_paid();
+	}
+
+	/**
+	 * Refund the priority fee of a paid order
+	 *
+	 * Priority bought after purchase was paid with its own upgrade order, which is
+	 * refunded as a whole; otherwise the fee lines of this order are refunded and kept.
+	 *
+	 * @param WC_Order                  $order Order losing priority.
+	 * @param array<int, WC_Order_Item_Fee> $fees  Priority fee lines, keyed by item id.
+	 * @return bool True when a refund was created on this order (its fee lines must stay).
+	 * @throws RuntimeException When the payment gateway refuses the refund.
+	 */
+	private function refund_priority_fee( WC_Order $order, array $fees ): bool {
+		if ( ! self::refund_applies( $order ) ) {
+			return false;
+		}
+
+		$upgrade_id = (int) $order->get_meta( Frontend_Upgrade::PARENT_META );
+		if ( $upgrade_id > 0 ) {
+			$upgrade = wc_get_order( $upgrade_id );
+			if ( $upgrade instanceof WC_Order ) {
+				$this->create_refund( $upgrade, (float) $upgrade->get_remaining_refund_amount(), [] );
+				$order->add_order_note(
+					sprintf(
+						/* translators: %s: order number */
+						__( 'Priority fee refunded on upgrade order #%s.', 'woo-priority' ),
+						$upgrade->get_order_number()
+					),
+					false
+				);
+			}
+			return false;
+		}
+
+		$amount     = 0.0;
+		$line_items = [];
+		foreach ( $fees as $fee_id => $fee ) {
+			// WooCommerce reports what was already refunded as positive amounts.
+			$total = (float) $fee->get_total() - (float) $order->get_total_refunded_for_item( $fee_id, 'fee' );
+			$taxes = [];
+			foreach ( ( $fee->get_taxes()['total'] ?? [] ) as $rate_id => $tax ) {
+				$taxes[ $rate_id ] = max( 0.0, (float) $tax - (float) $order->get_tax_refunded_for_item( $fee_id, $rate_id, 'fee' ) );
+			}
+			if ( $total <= 0 && array_sum( $taxes ) <= 0 ) {
+				continue;
+			}
+			$line_items[ $fee_id ] = [
+				'qty'          => 0,
+				'refund_total' => $total,
+				'refund_tax'   => $taxes,
+			];
+			$amount += $total + array_sum( $taxes );
+		}
+
+		if ( $amount <= 0 ) {
+			return false;
+		}
+
+		$this->create_refund( $order, $amount, $line_items );
+		return true;
+	}
+
+	/**
+	 * Create a refund, through the payment gateway when it supports refunds
+	 *
+	 * @param WC_Order                          $order      Order to refund.
+	 * @param float                             $amount     Amount, taxes included.
+	 * @param array<int, array<string, mixed>>  $line_items Refunded lines (empty for an amount-only refund).
+	 * @throws RuntimeException When the refund fails.
+	 */
+	private function create_refund( WC_Order $order, float $amount, array $line_items ): void {
+		$gateway   = function_exists( 'wc_get_payment_gateway_by_order' ) ? wc_get_payment_gateway_by_order( $order ) : false;
+		$automatic = $gateway && $gateway->supports( 'refunds' ) && ( ! method_exists( $gateway, 'can_refund_order' ) || $gateway->can_refund_order( $order ) );
+
+		$refund = wc_create_refund(
+			[
+				'amount'         => wc_format_decimal( $amount, wc_get_price_decimals() ),
+				'reason'         => __( 'Priority processing removed', 'woo-priority' ),
+				'order_id'       => $order->get_id(),
+				'line_items'     => $line_items,
+				'refund_payment' => $automatic,
+				'restock_items'  => false,
+			]
+		);
+
+		if ( is_wp_error( $refund ) ) {
+			throw new RuntimeException(
+				sprintf(
+					/* translators: %s: error message from WooCommerce or the payment gateway */
+					__( 'The priority fee could not be refunded: %s', 'woo-priority' ),
+					$refund->get_error_message()
+				)
+			);
+		}
+
+		$order->add_order_note(
+			$automatic
+				? sprintf(
+					/* translators: %s: formatted amount */
+					__( 'Priority fee of %s refunded through the payment gateway.', 'woo-priority' ),
+					wc_price( $amount, [ 'currency' => $order->get_currency() ] )
+				)
+				: sprintf(
+					/* translators: %s: formatted amount */
+					__( 'Refund of %s recorded for the priority fee. The payment method cannot refund automatically, so return the money to the customer manually.', 'woo-priority' ),
+					wc_price( $amount, [ 'currency' => $order->get_currency() ] )
+				),
+			false
+		);
 	}
 
 	/**
@@ -499,6 +675,17 @@ class Core_Orders {
 				);
 				?>
 			</p>
+			<?php
+			$dispatch = get_option( 'wpp_dispatch_date_enabled', '0' ) === '1' ? Core_Schedule::get_order_dispatch_label( $order ) : '';
+			if ( $dispatch !== '' ) :
+				?>
+				<p class="wpp-dispatch-date" style="margin:6px 0 0 32px;font-size:14px;">
+					<?php
+					/* translators: %s: "today", "tomorrow" or a date such as "Monday, 29 December" */
+					printf( esc_html__( 'Estimated dispatch: %s', 'woo-priority' ), esc_html( $dispatch ) );
+					?>
+				</p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

@@ -33,6 +33,13 @@ jQuery(document).ready(function($) {
         $('#stat-today').text(f.today_priority_orders);
         $('#stat-this-week').text(f.this_week_priority_orders);
         $('#stat-this-month').text(f.this_month_priority_orders);
+        $('#stat-month-revenue').html(f.month_priority_revenue);
+        $('#stat-rate-30d').text(f.priority_rate_30d);
+        $('#stat-avg-priority-hours').text(f.avg_priority_hours);
+        $('#stat-avg-standard-hours').text(f.avg_standard_hours);
+        if ($('#stat-overdue').text() !== '–') {
+          $('#stat-overdue').text(f.overdue_orders);
+        }
 
         var now = new Date();
         $('#stat-last-updated').text(

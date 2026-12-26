@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: WooCommerce Priority Processing
- * Tested up to: 7.1.4
+ * Tested up to: 7.2
  * Description: Add priority processing and express shipping option at checkout
- * Version: 1.9.2
+ * Version: 1.10.0
  * Author: OpenWPClub.com
  * Author URI: https://openwpclub.com
  * License: GPL v2 or later
@@ -13,7 +13,7 @@
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * WC requires at least: 9.0
- * WC tested up to: 11.2.2
+ * WC tested up to: 11.4.1
  * Requires Plugins: woocommerce
  *
  * @package WooCommerce_Priority_Processing
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Define plugin constants.
 if ( ! defined( 'WPP_VERSION' ) ) {
-	define( 'WPP_VERSION', '1.9.2' );
+	define( 'WPP_VERSION', '1.10.0' );
 }
 if ( ! defined( 'WPP_PLUGIN_DIR' ) ) {
 	define( 'WPP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -229,6 +229,10 @@ class WooCommerce_Priority_Processing {
 		require_once WPP_PLUGIN_DIR . 'includes/core/permissions.php';
 		require_once WPP_PLUGIN_DIR . 'includes/core/statistics.php';
 		require_once WPP_PLUGIN_DIR . 'includes/core/orders.php';
+		require_once WPP_PLUGIN_DIR . 'includes/core/fee.php';
+		require_once WPP_PLUGIN_DIR . 'includes/core/schedule.php';
+		require_once WPP_PLUGIN_DIR . 'includes/core/sla.php';
+		require_once WPP_PLUGIN_DIR . 'includes/core/subscriptions.php';
 
 		// Include admin files.
 		require_once WPP_PLUGIN_DIR . 'includes/admin/menu.php';
@@ -245,8 +249,10 @@ class WooCommerce_Priority_Processing {
 		require_once WPP_PLUGIN_DIR . 'includes/frontend/account.php';
 		require_once WPP_PLUGIN_DIR . 'includes/core/limits.php';
 		require_once WPP_PLUGIN_DIR . 'includes/frontend/cart-button.php';
+		require_once WPP_PLUGIN_DIR . 'includes/frontend/upgrade.php';
 		require_once WPP_PLUGIN_DIR . 'includes/admin/order-list.php';
 		require_once WPP_PLUGIN_DIR . 'includes/admin/wc-settings-tab.php';
+		require_once WPP_PLUGIN_DIR . 'includes/admin/reports.php';
 
 		// Include API files.
 		require_once WPP_PLUGIN_DIR . 'includes/api/rest-controller.php';
@@ -277,8 +283,13 @@ class WooCommerce_Priority_Processing {
 		$this->frontend_messages = new Frontend_Messages();
 		$this->frontend_account  = new Frontend_Account();
 		new Frontend_Cart_Button();
+		new Frontend_Upgrade();
+		new Core_Fee();
+		new Core_Sla();
+		new Core_Subscriptions();
 		new Admin_Order_List();
 		new Admin_WC_Settings_Tab();
+		new Admin_Reports();
 		$this->wpp_api           = new WPP_REST_Controller();
 
 		// Register settings and defaults.
@@ -314,17 +325,58 @@ class WooCommerce_Priority_Processing {
 	 * @return void
 	 */
 	public function register_default_settings(): void {
-		$defaults = array(
-			'wpp_fee_amount'         => '5.00',
-			'wpp_checkbox_label'     => __( 'Priority processing + Express shipping', 'woo-priority' ),
-			'wpp_description'        => __( 'Your order will be processed with priority and shipped via express delivery', 'woo-priority' ),
-			'wpp_fee_label'          => __( 'Priority Processing & Express Shipping', 'woo-priority' ),
-			'wpp_section_title'      => __( 'Express Options', 'woo-priority' ),
-			'wpp_enabled'            => '1',
-			'wpp_allowed_user_roles' => array( 'customer' ),
-			'wpp_allow_guests'       => '1',
-			'wpp_min_order_amount'   => '0',
-			'wpp_cutoff_time'        => '',
+		// Defaults only change between releases, so skip the ~25 option reads and
+		// default-string translations on every admin request once this version ran.
+		if ( get_option( self::DEFAULTS_VERSION_OPTION ) === WPP_VERSION ) {
+			return;
+		}
+
+		// Installs that skipped the activation hook (e.g. copied in place) have
+		// always started enabled here; activation itself starts disabled.
+		$defaults = array_merge( self::get_default_options(), array( 'wpp_enabled' => '1' ) );
+
+		foreach ( $defaults as $option_name => $default_value ) {
+			if ( false === get_option( $option_name ) ) {
+				update_option( $option_name, $default_value );
+			}
+		}
+
+		// Sites updated without re-activation never ran on_activation(), so
+		// make sure the statistics refresh is scheduled.
+		if ( $this->core_statistics ) {
+			$this->core_statistics->schedule_daily_refresh();
+		}
+
+		update_option( self::DEFAULTS_VERSION_OPTION, WPP_VERSION );
+	}
+
+	/**
+	 * Option that records which plugin version last stored the defaults
+	 *
+	 * @since 1.10.0
+	 */
+	public const DEFAULTS_VERSION_OPTION = 'wpp_defaults_version';
+
+	/**
+	 * Default value of every plugin option
+	 *
+	 * The feature switch stays off until the merchant enables it in settings.
+	 *
+	 * @since 1.10.0
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_options(): array {
+		return array(
+			'wpp_enabled'                   => '0',
+			'wpp_fee_amount'                => '5.00',
+			'wpp_checkbox_label'            => __( 'Priority processing + Express shipping', 'woo-priority' ),
+			'wpp_description'               => __( 'Your order will be processed with priority and shipped via express delivery', 'woo-priority' ),
+			'wpp_fee_label'                 => __( 'Priority Processing & Express Shipping', 'woo-priority' ),
+			'wpp_section_title'             => __( 'Express Options', 'woo-priority' ),
+			'wpp_allowed_user_roles'        => array( 'customer' ),
+			'wpp_allow_guests'              => '1',
+			'wpp_min_order_amount'          => '0',
+			'wpp_cutoff_time'               => '',
 			'wpp_cart_message_enabled'      => '0',
 			'wpp_cart_messages'             => Frontend_Messages::get_default_cart_messages(),
 			'wpp_cart_message_mode'         => 'always',
@@ -333,18 +385,28 @@ class WooCommerce_Priority_Processing {
 			'wpp_product_messages'          => Frontend_Messages::get_default_product_messages(),
 			'wpp_product_message_mode'      => 'always',
 			'wpp_product_message_threshold' => '0',
-			'wpp_daily_limit'           => '0',
-			'wpp_cart_button_enabled'   => '0',
-			'wpp_account_badge_enabled' => '0',
-			'wpp_account_badge_label'   => Frontend_Account::get_default_label(),
-			'wpp_account_badge_message' => Frontend_Account::get_default_message(),
+			'wpp_daily_limit'               => '0',
+			'wpp_cart_button_enabled'       => '0',
+			'wpp_account_badge_enabled'     => '0',
+			'wpp_account_badge_label'       => Frontend_Account::get_default_label(),
+			'wpp_account_badge_message'     => Frontend_Account::get_default_message(),
+			'wpp_fee_type'                  => 'fixed',
+			'wpp_fee_percent'               => '0',
+			'wpp_fee_min'                   => '0',
+			'wpp_fee_max'                   => '0',
+			'wpp_fee_tax_status'            => 'taxable',
+			'wpp_fee_tax_class'             => '',
+			'wpp_free_threshold'            => '0',
+			'wpp_free_roles'                => array(),
+			'wpp_excluded_categories'       => array(),
+			'wpp_working_days'              => array( '1', '2', '3', '4', '5', '6', '7' ),
+			'wpp_holidays'                  => '',
+			'wpp_dispatch_date_enabled'     => '0',
+			'wpp_sla_hours'                 => '0',
+			'wpp_sort_priority_first'       => '0',
+			'wpp_refund_on_remove'          => '0',
+			'wpp_upgrade_enabled'           => '0',
 		);
-
-		foreach ( $defaults as $option_name => $default_value ) {
-			if ( false === get_option( $option_name ) ) {
-				update_option( $option_name, $default_value );
-			}
-		}
 	}
 
 	/**
@@ -373,32 +435,8 @@ class WooCommerce_Priority_Processing {
 		require_once WPP_PLUGIN_DIR . 'includes/frontend/account.php';
 		require_once WPP_PLUGIN_DIR . 'includes/core/statistics.php';
 
-		// Create default options.
-		$defaults = array(
-			'wpp_enabled'            => '0',
-			'wpp_fee_amount'         => '5.00',
-			'wpp_checkbox_label'     => __( 'Priority processing + Express shipping', 'woo-priority' ),
-			'wpp_description'        => __( 'Your order will be processed with priority and shipped via express delivery', 'woo-priority' ),
-			'wpp_fee_label'          => __( 'Priority Processing & Express Shipping', 'woo-priority' ),
-			'wpp_section_title'      => __( 'Express Options', 'woo-priority' ),
-			'wpp_allowed_user_roles' => array( 'customer' ),
-			'wpp_allow_guests'       => '1',
-			'wpp_min_order_amount'   => '0',
-			'wpp_cutoff_time'        => '',
-			'wpp_cart_message_enabled'      => '0',
-			'wpp_cart_messages'             => Frontend_Messages::get_default_cart_messages(),
-			'wpp_cart_message_mode'         => 'always',
-			'wpp_cart_message_threshold'    => '0',
-			'wpp_product_message_enabled'   => '0',
-			'wpp_product_messages'          => Frontend_Messages::get_default_product_messages(),
-			'wpp_product_message_mode'      => 'always',
-			'wpp_product_message_threshold' => '0',
-			'wpp_account_badge_enabled' => '0',
-			'wpp_account_badge_label'   => Frontend_Account::get_default_label(),
-			'wpp_account_badge_message' => Frontend_Account::get_default_message(),
-		);
-
-		foreach ( $defaults as $option_name => $default_value ) {
+		// Create default options (add_option() never overwrites saved settings).
+		foreach ( self::get_default_options() as $option_name => $default_value ) {
 			add_option( $option_name, $default_value );
 		}
 

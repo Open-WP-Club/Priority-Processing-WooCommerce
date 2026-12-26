@@ -37,6 +37,11 @@ class Frontend_Fees {
 		// Save priority processing status to orders during checkout.
 		add_action( 'woocommerce_checkout_create_order', array( $this, 'save_priority_to_order' ), 10, 2 );
 
+		// The Checkout Block places orders through the Store API, which does not fire
+		// woocommerce_checkout_create_order: without this, block orders paid the fee
+		// but were never flagged as priority (no admin badge, stats or daily limit).
+		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'save_priority_to_store_api_order' ), 10, 1 );
+
 		// Mark the generated order fee so it can be identified independently
 		// of its translated or merchant-configured display name.
 		add_action( 'woocommerce_checkout_create_order_fee_item', array( $this, 'mark_priority_fee_item' ), 10, 4 );
@@ -101,12 +106,12 @@ class Frontend_Fees {
 			return;
 		}
 
-		$fee_amount = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$fee_amount = Core_Fee::get_cart_amount();
 		$fee_label  = get_option( 'wpp_fee_label', 'Priority Processing & Express Shipping' );
 
 		if ( $fee_amount > 0 && WC()->cart ) {
 			// Add fee as a separate line item in cart.
-			WC()->cart->add_fee( $fee_label, $fee_amount, true );
+			WC()->cart->add_fee( $fee_label, $fee_amount, Core_Fee::is_taxable(), Core_Fee::get_tax_class() );
 		}
 	}
 
@@ -131,6 +136,17 @@ class Frontend_Fees {
 	}
 
 	/**
+	 * Save priority processing data to an order placed through the Store API (Checkout Block)
+	 *
+	 * @since 1.10.0
+	 * @param \WC_Order $order Order object.
+	 * @return void
+	 */
+	public function save_priority_to_store_api_order( \WC_Order $order ): void {
+		$this->save_priority_to_order( $order, array() );
+	}
+
+	/**
 	 * Apply priority processing to the order
 	 *
 	 * @since 1.0.0
@@ -138,7 +154,7 @@ class Frontend_Fees {
 	 * @return void
 	 */
 	private function apply_priority_to_order( \WC_Order $order ): void {
-		$fee_amount = floatval( get_option( 'wpp_fee_amount', '5.00' ) );
+		$fee_amount = Core_Fee::get_cart_amount();
 
 		// Save priority meta data - WooCommerce handles fee transfer automatically.
 		$order->update_meta_data( '_priority_processing', 'yes' );
@@ -147,6 +163,7 @@ class Frontend_Fees {
 		$order->update_meta_data( '_requires_express_shipping', 'yes' );
 		$order->update_meta_data( '_priority_fee_amount', $fee_amount );
 		$order->update_meta_data( '_priority_service_level', 'express' );
+		Core_Schedule::stamp_order( $order );
 
 		// Fire action hook for shipping plugins that might want to integrate.
 		do_action( 'wpp_priority_order_created', $order, $fee_amount );

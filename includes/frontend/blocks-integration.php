@@ -120,7 +120,9 @@ class Frontend_Blocks_Integration {
 	 * @return array{cutoff_message: string, cutoff_ts: int}
 	 */
 	private function get_cutoff_data(): array {
-		$info = ( new Frontend_Checkout() )->get_cutoff_info();
+		// Static call: instantiating Frontend_Checkout here would register its
+		// checkout hooks again on every Store API cart/checkout response.
+		$info = Frontend_Checkout::get_cutoff_info();
 		return array(
 			'cutoff_message' => $info ? $info['message'] : '',
 			'cutoff_ts'      => $info ? $info['cutoff_ts'] : 0,
@@ -138,13 +140,19 @@ class Frontend_Blocks_Integration {
 		$can_access = Core_Permissions::can_access_priority_processing();
 		$is_active  = Core_Permissions::is_priority_active();
 		$sold_out   = $is_enabled && $can_access && Core_Limits::is_limit_reached();
+		$excluded   = $is_enabled && $can_access && ! $sold_out && Core_Fee::cart_has_excluded_items();
+		$fee_amount = Core_Fee::get_cart_amount();
 
 		return array(
-			'enabled'        => $is_enabled && $can_access && ! $sold_out,
-			'limit_reached'  => $sold_out,
-			'limit_message'  => $sold_out ? Core_Limits::get_limit_message() : '',
-			'is_active'      => $is_active,
-			'fee_amount'     => floatval( get_option( 'wpp_fee_amount', '5.00' ) ),
+			'enabled'          => $is_enabled && $can_access && ! $sold_out && ! $excluded,
+			'limit_reached'    => $sold_out,
+			'limit_message'    => $sold_out ? Core_Limits::get_limit_message() : '',
+			'excluded_message' => $excluded ? Core_Fee::get_excluded_message() : '',
+			'is_active'        => $is_active,
+			'fee_amount'       => $fee_amount,
+			'fee_is_free'      => $fee_amount <= 0 && '' !== Core_Fee::get_free_reason_for_cart(),
+			'free_hint'        => Core_Fee::get_free_hint(),
+			'dispatch_message' => Core_Schedule::get_dispatch_message(),
 			'fee_label'      => get_option( 'wpp_fee_label', __( 'Priority Processing & Express Shipping', 'woo-priority' ) ),
 			'section_title'  => get_option( 'wpp_section_title', __( 'Express Options', 'woo-priority' ) ),
 			'checkbox_label' => get_option( 'wpp_checkbox_label', __( 'Priority processing + Express shipping', 'woo-priority' ) ),
@@ -188,6 +196,26 @@ class Frontend_Blocks_Integration {
 			'is_active'      => array(
 				'description' => __( 'Whether priority processing is currently active', 'woo-priority' ),
 				'type'        => 'boolean',
+				'readonly'    => true,
+			),
+			'excluded_message' => array(
+				'description' => __( 'Notice shown when the cart holds a product excluded from priority processing', 'woo-priority' ),
+				'type'        => 'string',
+				'readonly'    => true,
+			),
+			'fee_is_free'      => array(
+				'description' => __( 'Whether priority processing is free for this cart', 'woo-priority' ),
+				'type'        => 'boolean',
+				'readonly'    => true,
+			),
+			'free_hint'        => array(
+				'description' => __( 'Hint about free priority processing', 'woo-priority' ),
+				'type'        => 'string',
+				'readonly'    => true,
+			),
+			'dispatch_message' => array(
+				'description' => __( 'Estimated dispatch date notice', 'woo-priority' ),
+				'type'        => 'string',
 				'readonly'    => true,
 			),
 			'fee_amount'     => array(
@@ -295,7 +323,7 @@ class Frontend_Blocks_Integration {
 			wp_enqueue_script(
 				'wpp-blocks-checkout',
 				$script_url,
-				array( 'wp-element', 'wp-i18n', 'wp-components', 'wc-blocks-checkout' ),
+				array( 'wp-element', 'wp-data', 'wp-plugins', 'wc-blocks-checkout' ),
 				WPP_VERSION,
 				true
 			);
@@ -311,8 +339,9 @@ class Frontend_Blocks_Integration {
 						'updateError'     => __( 'Unable to update priority processing. Please try again.', 'woo-priority' ),
 						/* translators: %s: formatted fee amount */
 						'addedToShipping' => __( '(+%s added to shipping)', 'woo-priority' ),
+						'free'            => __( '(Free)', 'woo-priority' ),
 					),
-					'fee_amount'     => get_option( 'wpp_fee_amount', '5.00' ),
+					'fee_amount'     => Core_Fee::get_cart_amount(),
 					'fee_label'      => get_option( 'wpp_fee_label', __( 'Priority Processing & Express Shipping', 'woo-priority' ) ),
 					'section_title'  => get_option( 'wpp_section_title', __( 'Express Options', 'woo-priority' ) ),
 					'checkbox_label' => get_option( 'wpp_checkbox_label', __( 'Priority processing + Express shipping', 'woo-priority' ) ),

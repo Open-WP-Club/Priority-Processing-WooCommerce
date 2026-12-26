@@ -6,19 +6,14 @@ use PHPUnit\Framework\TestCase;
 
 class CutoffInfoTest extends TestCase
 {
-    private Frontend_Checkout $checkout;
-    private ReflectionMethod $method;
-
     protected function setUp(): void
     {
         wpp_reset();
-        $this->checkout = new Frontend_Checkout();
-        $this->method   = new ReflectionMethod(Frontend_Checkout::class, 'get_cutoff_info');
     }
 
     private function invoke(?DateTimeImmutable $now = null): mixed
     {
-        return $this->method->invoke($this->checkout, $now);
+        return Frontend_Checkout::get_cutoff_info($now);
     }
 
     public function test_returns_null_when_option_is_empty(): void

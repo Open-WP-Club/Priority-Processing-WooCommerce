@@ -37,3 +37,6 @@ Desktop.ini
 node_modules/
 npm-debug.log
 yarn-error.log
+
+# Playwright e2e output
+/artifacts/

@@ -37,18 +37,21 @@ class Frontend_Checkout {
    */
   public function display_priority_section($checkout) {
     if (!$this->should_display_field()) {
-      if ($this->should_display_field(true) && Core_Limits::is_limit_reached()) {
-        echo '<div class="wpp-limit-notice woocommerce-info">' . esc_html(Core_Limits::get_limit_message()) . '</div>';
+      if ($this->should_display_field(true, true)) {
+        $notice = Core_Fee::cart_has_excluded_items() ? Core_Fee::get_excluded_message() : Core_Limits::get_limit_message();
+        echo '<div class="wpp-limit-notice woocommerce-info">' . esc_html($notice) . '</div>';
       }
       return;
     }
 
     $section_title  = get_option('wpp_section_title', __('Express Options', 'woo-priority'));
-    $fee_amount     = get_option('wpp_fee_amount', '5.00');
+    $fee_amount     = Core_Fee::get_cart_amount();
     $checkbox_label = get_option('wpp_checkbox_label', __('Priority processing + Express shipping', 'woo-priority'));
     $description    = get_option('wpp_description', __('Your order will be processed with priority and shipped via express delivery', 'woo-priority'));
     $is_checked     = $this->get_checkbox_state();
-    $cutoff_info    = $this->get_cutoff_info();
+    $cutoff_info    = self::get_cutoff_info();
+    $free_hint      = Core_Fee::get_free_hint();
+    $dispatch       = Core_Schedule::get_dispatch_message();
 
 ?>
     <div id="wpp-priority-section" class="wpp-priority-section" style="background: #f8f9fa; border: 2px solid #dee2e6; border-radius: 6px; padding: 20px; margin: 20px 0;">
@@ -66,10 +69,16 @@ class Frontend_Checkout {
           <span class="wpp-label-content" style="flex: 1;">
             <strong style="color: #28a745; font-weight: 600; display: block; font-size: 14px;">
               <?php echo esc_html($checkbox_label); ?>
-              <span class="wpp-price" style="color: #dc3545; font-weight: 600; margin-left: 5px;">(+ <?php echo wc_price($fee_amount); ?> )</span>
+              <span class="wpp-price" style="color: #dc3545; font-weight: 600; margin-left: 5px;"><?php echo Core_Fee::get_price_html($fee_amount); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in get_price_html(). ?></span>
             </strong>
             <?php if (!empty($description)): ?>
               <small class="description" style="color: #6c757d; font-size: 13px; line-height: 1.4; display: block;"><?php echo esc_html($description); ?></small>
+            <?php endif; ?>
+            <?php if ($free_hint !== ''): ?>
+              <small class="wpp-free-hint" style="color: #0f5132; font-size: 13px; display: block;"><?php echo esc_html($free_hint); ?></small>
+            <?php endif; ?>
+            <?php if ($dispatch !== ''): ?>
+              <small class="wpp-dispatch-date" style="color: #495057; font-size: 13px; display: block;">📦 <?php echo esc_html($dispatch); ?></small>
             <?php endif; ?>
           </span>
         </label>
@@ -112,7 +121,7 @@ class Frontend_Checkout {
   /**
    * Check if priority field should be displayed
    */
-  private function should_display_field(bool $ignore_limit = false) {
+  private function should_display_field(bool $ignore_limit = false, bool $ignore_exclusions = false) {
     if ( get_option( 'wpp_enabled' ) !== '1' ) {
       return false;
     }
@@ -133,6 +142,11 @@ class Frontend_Checkout {
       return false;
     }
 
+    // Excluded products or categories in the cart (Fee Rules settings).
+    if (!$ignore_exclusions && Core_Fee::cart_has_excluded_items()) {
+      return false;
+    }
+
     return true;
   }
 
@@ -141,7 +155,7 @@ class Frontend_Checkout {
    *
    * @return array{message: string, remaining_seconds: int, cutoff_ts: int}|null
    */
-  public function get_cutoff_info( ?DateTimeImmutable $now = null ): ?array {
+  public static function get_cutoff_info( ?DateTimeImmutable $now = null ): ?array {
     $cutoff_time = get_option( 'wpp_cutoff_time', '' );
     if ( empty( $cutoff_time ) ) {
       return null;
@@ -155,10 +169,11 @@ class Frontend_Checkout {
       return null;
     }
 
-    $cutoff    = $cutoff->setDate( (int) $now->format( 'Y' ), (int) $now->format( 'n' ), (int) $now->format( 'j' ) );
-    $remaining = $cutoff->getTimestamp() - $now->getTimestamp();
+    $cutoff      = $cutoff->setDate( (int) $now->format( 'Y' ), (int) $now->format( 'n' ), (int) $now->format( 'j' ) );
+    $remaining   = $cutoff->getTimestamp() - $now->getTimestamp();
+    $working_day = Core_Schedule::is_working_day( $now );
 
-    if ( $remaining > 0 ) {
+    if ( $remaining > 0 && $working_day ) {
       $hours   = (int) floor( $remaining / 3600 );
       $minutes = (int) floor( ( $remaining % 3600 ) / 60 );
       $message = $hours > 0
@@ -173,8 +188,22 @@ class Frontend_Checkout {
       ];
     }
 
+    // Weekends and holidays (Schedule settings) push dispatch to the next working day.
+    $next = Core_Schedule::next_working_day( $now );
+    if ( $working_day && $next->format( 'Y-m-d' ) === $now->modify( '+1 day' )->format( 'Y-m-d' ) ) {
+      $message = __( 'Same-day priority cutoff has passed — next-day priority available', 'woo-priority' );
+    } elseif ( $next->format( 'Y-m-d' ) === $now->modify( '+1 day' )->format( 'Y-m-d' ) ) {
+      $message = __( 'Priority orders placed now ship tomorrow', 'woo-priority' );
+    } else {
+      $message = sprintf(
+        /* translators: %s: weekday and date, e.g. "Monday, 29 December" */
+        __( 'Priority orders placed now ship on %s', 'woo-priority' ),
+        Core_Schedule::format_day( $next, $now )
+      );
+    }
+
     return [
-      'message'          => __( 'Same-day priority cutoff has passed — next-day priority available', 'woo-priority' ),
+      'message'          => $message,
       'remaining_seconds' => 0,
       'cutoff_ts'        => 0,
     ];
@@ -218,11 +247,11 @@ class Frontend_Checkout {
     );
 
     // Localize script with necessary data
-    $cutoff_info = $this->get_cutoff_info();
+    $cutoff_info = self::get_cutoff_info();
     wp_localize_script('wpp-frontend-blocks', 'wppData', [
       'ajax_url'   => admin_url('admin-ajax.php'),
       'nonce'      => wp_create_nonce('wpp_nonce'),
-      'fee_amount' => get_option('wpp_fee_amount', '5.00'),
+      'fee_amount' => Core_Fee::get_cart_amount(),
       'fee_label'  => get_option('wpp_fee_label', __('Priority Processing & Express Shipping', 'woo-priority')),
       'cutoff_ts'  => $cutoff_info ? $cutoff_info['cutoff_ts'] : 0,
       'i18n'       => [

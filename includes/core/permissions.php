@@ -231,6 +231,11 @@ class Core_Permissions {
       return false;
     }
 
+    // Excluded products or categories in the cart.
+    if ( class_exists( 'Core_Fee' ) && Core_Fee::cart_has_excluded_items() ) {
+      return false;
+    }
+
     $minimum = max( 0.0, (float) get_option( 'wpp_min_order_amount', '0' ) );
     if ( $minimum <= 0 ) {
       return true;

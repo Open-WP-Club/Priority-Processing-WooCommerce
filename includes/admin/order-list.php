@@ -17,6 +17,12 @@ class Admin_Order_List {
 	public const FILTER_PARAM = 'wpp_priority_filter';
 	public const FILTER_YES   = 'priority';
 	public const FILTER_NO    = 'not_priority';
+	public const FILTER_OVERDUE = 'overdue';
+
+	public const COLUMN = 'wpp_priority';
+
+	/** Query flag set on the orders list query when open priority orders go first. */
+	public const SORT_FLAG = 'wpp_open_priority_first';
 
 	public const ACTION_MARK   = 'wpp_mark_priority';
 	public const ACTION_REMOVE = 'wpp_remove_priority';
@@ -36,12 +42,18 @@ class Admin_Order_List {
 		add_filter( 'woocommerce_order_list_table_prepare_items_query_args', [ $this, 'filter_hpos_query_args' ] );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', [ $this, 'register_bulk_actions' ] );
 		add_filter( 'handle_bulk_actions-woocommerce_page_wc-orders', [ $this, 'handle_bulk_actions' ], 10, 3 );
+		add_filter( 'manage_woocommerce_page_wc-orders_columns', [ $this, 'add_column' ] );
+		add_action( 'manage_woocommerce_page_wc-orders_custom_column', [ $this, 'render_column_hpos' ], 10, 2 );
+		add_filter( 'woocommerce_orders_table_query_clauses', [ $this, 'sort_hpos_clauses' ], 10, 3 );
 
 		// Legacy post-based orders list.
 		add_action( 'restrict_manage_posts', [ $this, 'render_filter_legacy' ], 10, 1 );
 		add_action( 'pre_get_posts', [ $this, 'filter_legacy_query' ] );
 		add_filter( 'bulk_actions-edit-shop_order', [ $this, 'register_bulk_actions' ] );
 		add_filter( 'handle_bulk_actions-edit-shop_order', [ $this, 'handle_bulk_actions' ], 10, 3 );
+		add_filter( 'manage_edit-shop_order_columns', [ $this, 'add_column' ] );
+		add_action( 'manage_shop_order_posts_custom_column', [ $this, 'render_column_legacy' ], 10, 2 );
+		add_filter( 'posts_clauses', [ $this, 'sort_legacy_clauses' ], 10, 2 );
 
 		add_action( 'admin_notices', [ $this, 'render_bulk_notice' ] );
 	}
@@ -57,7 +69,7 @@ class Admin_Order_List {
 			return '';
 		}
 		$value = sanitize_text_field( $value );
-		return in_array( $value, [ self::FILTER_YES, self::FILTER_NO ], true ) ? $value : '';
+		return in_array( $value, [ self::FILTER_YES, self::FILTER_NO, self::FILTER_OVERDUE ], true ) ? $value : '';
 	}
 
 	/**
@@ -77,6 +89,9 @@ class Admin_Order_List {
 			self::FILTER_YES => __( 'Priority only', 'woo-priority' ),
 			self::FILTER_NO  => __( 'Not priority', 'woo-priority' ),
 		];
+		if ( Core_Sla::get_hours() > 0 ) {
+			$options[ self::FILTER_OVERDUE ] = __( 'Overdue priority', 'woo-priority' );
+		}
 
 		echo '<select name="' . esc_attr( self::FILTER_PARAM ) . '" id="wpp-priority-filter">';
 		foreach ( $options as $value => $label ) {
@@ -111,7 +126,7 @@ class Admin_Order_List {
 	public function build_meta_query( mixed $meta_query, string $filter ): array {
 		$meta_query = is_array( $meta_query ) ? $meta_query : [];
 
-		if ( $filter === self::FILTER_YES ) {
+		if ( $filter === self::FILTER_YES || $filter === self::FILTER_OVERDUE ) {
 			$clause = [
 				'key'     => self::META_KEY,
 				'value'   => 'yes',
@@ -152,11 +167,20 @@ class Admin_Order_List {
 	 * @param array $args wc_get_orders() style args.
 	 */
 	public function filter_hpos_query_args( array $args ): array {
+		if ( self::should_sort_priority_first() ) {
+			$args[ self::SORT_FLAG ] = true;
+		}
+
 		$filter = $this->get_requested_filter();
 		if ( $filter === '' ) {
 			return $args;
 		}
 		$args['meta_query'] = $this->build_meta_query( $args['meta_query'] ?? [], $filter ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		if ( $filter === self::FILTER_OVERDUE ) {
+			$overdue              = Core_Sla::get_overdue_query_args();
+			$args['status']       = $overdue['status'];
+			$args['date_created'] = $overdue['date_created'];
+		}
 		return $args;
 	}
 
@@ -169,11 +193,165 @@ class Admin_Order_List {
 		if ( ! is_admin() || ! $query->is_main_query() || $query->get( 'post_type' ) !== 'shop_order' ) {
 			return;
 		}
+		if ( self::should_sort_priority_first() ) {
+			$query->set( self::SORT_FLAG, true );
+		}
+
 		$filter = $this->get_requested_filter();
 		if ( $filter === '' ) {
 			return;
 		}
 		$query->set( 'meta_query', $this->build_meta_query( $query->get( 'meta_query' ), $filter ) );
+		if ( $filter === self::FILTER_OVERDUE ) {
+			$query->set( 'post_status', array_map( static fn( string $status ): string => 'wc-' . $status, Core_Sla::OPEN_STATUSES ) );
+			$query->set(
+				'date_query',
+				[
+					[
+						'column'    => 'post_date_gmt',
+						'before'    => gmdate( 'Y-m-d H:i:s', time() - Core_Sla::get_hours() * HOUR_IN_SECONDS ),
+						'inclusive' => true,
+					],
+				]
+			);
+		}
+	}
+
+	/**
+	 * Whether open priority orders should be listed first
+	 *
+	 * Only with the setting on and when the merchant has not picked a column to sort by.
+	 */
+	public static function should_sort_priority_first(): bool {
+		return get_option( 'wpp_sort_priority_first', '0' ) === '1'
+			&& empty( $_GET['orderby'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	}
+
+	/**
+	 * SQL that ranks open priority orders above the rest
+	 *
+	 * @param string $meta_alias   Alias of the joined priority meta row.
+	 * @param string $status_column Column holding the order status.
+	 */
+	public static function get_priority_order_sql( string $meta_alias, string $status_column ): string {
+		$statuses = implode(
+			', ',
+			array_map( static fn( string $status ): string => "'wc-" . esc_sql( $status ) . "'", Core_Sla::OPEN_STATUSES )
+		);
+
+		return "( {$meta_alias}.meta_value = 'yes' AND {$status_column} IN ( {$statuses} ) ) DESC";
+	}
+
+	/**
+	 * HPOS: put open priority orders first on the orders list
+	 *
+	 * @param array<string, string> $clauses SQL clauses.
+	 * @param object                $query   OrdersTableQuery.
+	 * @param array<string, mixed>  $args    Query args.
+	 * @return array<string, string>
+	 */
+	public function sort_hpos_clauses( $clauses, $query = null, $args = [] ): array {
+		$clauses = (array) $clauses;
+		if ( empty( $args[ self::SORT_FLAG ] ) || ! is_object( $query ) || ! method_exists( $query, 'get_table_name' ) || str_contains( (string) ( $clauses['join'] ?? '' ), 'wpp_prio' ) ) {
+			return $clauses;
+		}
+
+		$orders = $query->get_table_name( 'orders' );
+		$meta   = $query->get_table_name( 'meta' );
+
+		$clauses['join']    = ( $clauses['join'] ?? '' ) . " LEFT JOIN {$meta} AS wpp_prio ON ( wpp_prio.order_id = {$orders}.id AND wpp_prio.meta_key = '_priority_processing' )";
+		$order_by           = trim( (string) ( $clauses['orderby'] ?? '' ) );
+		$clauses['orderby'] = self::get_priority_order_sql( 'wpp_prio', "{$orders}.status" ) . ( $order_by !== '' ? ', ' . $order_by : '' );
+
+		return $clauses;
+	}
+
+	/**
+	 * Legacy: put open priority orders first on the orders list
+	 *
+	 * @param array<string, string> $clauses SQL clauses.
+	 * @param WP_Query              $query   Query.
+	 * @return array<string, string>
+	 */
+	public function sort_legacy_clauses( $clauses, $query = null ): array {
+		$clauses = (array) $clauses;
+		if ( ! is_object( $query ) || ! method_exists( $query, 'get' ) || ! $query->get( self::SORT_FLAG ) || str_contains( (string) ( $clauses['join'] ?? '' ), 'wpp_prio' ) ) {
+			return $clauses;
+		}
+
+		global $wpdb;
+		$clauses['join']    = ( $clauses['join'] ?? '' ) . " LEFT JOIN {$wpdb->postmeta} AS wpp_prio ON ( wpp_prio.post_id = {$wpdb->posts}.ID AND wpp_prio.meta_key = '_priority_processing' )";
+		$order_by           = trim( (string) ( $clauses['orderby'] ?? '' ) );
+		$clauses['orderby'] = self::get_priority_order_sql( 'wpp_prio', "{$wpdb->posts}.post_status" ) . ( $order_by !== '' ? ', ' . $order_by : '' );
+
+		return $clauses;
+	}
+
+	/**
+	 * Add the "Priority" column after the order number
+	 *
+	 * @param array<string, string> $columns Columns.
+	 * @return array<string, string>
+	 */
+	public function add_column( $columns ): array {
+		$columns = is_array( $columns ) ? $columns : [];
+		$result  = [];
+		foreach ( $columns as $key => $label ) {
+			$result[ $key ] = $label;
+			if ( $key === 'order_number' ) {
+				$result[ self::COLUMN ] = __( 'Priority', 'woo-priority' );
+			}
+		}
+		if ( ! isset( $result[ self::COLUMN ] ) ) {
+			$result[ self::COLUMN ] = __( 'Priority', 'woo-priority' );
+		}
+		return $result;
+	}
+
+	/**
+	 * Column content: ⚡ plus how long an open priority order has been waiting
+	 */
+	public function get_column_html( WC_Order $order ): string {
+		if ( $order->get_meta( self::META_KEY ) !== 'yes' ) {
+			return '<span aria-hidden="true">–</span>';
+		}
+
+		$waiting = Core_Sla::get_waiting_label( $order );
+		$class   = Core_Sla::is_overdue( $order ) ? 'wpp-col-overdue' : 'wpp-col-priority';
+		$html    = '<span class="' . esc_attr( $class ) . '" title="' . esc_attr__( 'Priority Processing', 'woo-priority' ) . '">⚡';
+		if ( $waiting !== '' ) {
+			$html .= ' <small>' . esc_html( $waiting ) . '</small>';
+		}
+
+		return $html . '</span>';
+	}
+
+	/**
+	 * HPOS column renderer
+	 *
+	 * @param string   $column Column id.
+	 * @param WC_Order $order  Order.
+	 */
+	public function render_column_hpos( $column, $order ): void {
+		if ( $column === self::COLUMN && $order instanceof WC_Order ) {
+			echo $this->get_column_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in get_column_html().
+		}
+	}
+
+	/**
+	 * Legacy column renderer
+	 *
+	 * @param string $column  Column id.
+	 * @param int    $post_id Order id.
+	 */
+	public function render_column_legacy( $column, $post_id ): void {
+		if ( $column !== self::COLUMN ) {
+			return;
+		}
+		$order = wc_get_order( (int) $post_id );
+		if ( $order instanceof WC_Order ) {
+			echo $this->get_column_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in get_column_html().
+		}
 	}
 
 	/**

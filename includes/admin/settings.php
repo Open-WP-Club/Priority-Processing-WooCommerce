@@ -164,6 +164,95 @@ class Admin_Settings
   }
 
   /**
+   * Sanitize the fee type
+   */
+  public function sanitize_fee_type( $value ): string {
+    return $value === 'percent' ? 'percent' : 'fixed';
+  }
+
+  /**
+   * Sanitize the fee tax status
+   */
+  public function sanitize_tax_status( $value ): string {
+    return $value === 'none' ? 'none' : 'taxable';
+  }
+
+  /**
+   * Sanitize the fee tax class: '' (standard) or one of the store's tax classes
+   */
+  public function sanitize_tax_class( $value ): string {
+    $value = is_scalar( $value ) ? sanitize_title( (string) $value ) : '';
+    if ( $value === '' || ! class_exists( 'WC_Tax' ) ) {
+      return '';
+    }
+
+    return in_array( $value, \WC_Tax::get_tax_class_slugs(), true ) ? $value : '';
+  }
+
+  /**
+   * Sanitize a percentage to 0–100
+   */
+  public function sanitize_percent( $value ): string {
+    return (string) min( 100, max( 0, round( (float) $value, 2 ) ) );
+  }
+
+  /**
+   * Sanitize a whole number of hours (0 = off)
+   */
+  public function sanitize_hours( $value ): string {
+    return (string) max( 0, (int) $value );
+  }
+
+  /**
+   * Sanitize a list of ids (e.g. product categories)
+   *
+   * @return string[]
+   */
+  public function sanitize_id_list( $value ): array {
+    $ids = array_filter( array_map( 'absint', is_array( $value ) ? $value : [ $value ] ) );
+    return array_values( array_unique( array_map( 'strval', $ids ) ) );
+  }
+
+  /**
+   * Sanitize an optional list of roles (empty stays empty)
+   *
+   * @return string[]
+   */
+  public function sanitize_optional_roles( $value ): array {
+    $roles = array_filter( array_map(
+      static fn( $role ) => sanitize_key( (string) $role ),
+      is_array( $value ) ? $value : [ $value ]
+    ) );
+    // Only roles that exist on the site.
+    if ( class_exists( 'Core_Permissions' ) ) {
+      $roles = array_intersect( $roles, array_keys( Core_Permissions::get_available_user_roles() ) );
+    }
+    return array_values( array_unique( $roles ) );
+  }
+
+  /**
+   * Sanitize working days to ISO weekday numbers ('1'–'7')
+   *
+   * @return string[]
+   */
+  public function sanitize_weekdays( $value ): array {
+    $days = array_filter(
+      array_map( 'strval', array_map( 'intval', is_array( $value ) ? $value : [ $value ] ) ),
+      static fn( string $day ) => in_array( $day, Core_Schedule::ALL_DAYS, true )
+    );
+    $days = array_values( array_unique( $days ) );
+    sort( $days );
+    return $days;
+  }
+
+  /**
+   * Sanitize holidays to valid YYYY-MM-DD / MM-DD lines
+   */
+  public function sanitize_holidays( $value ): string {
+    return implode( "\n", Core_Schedule::parse_holidays( is_scalar( $value ) ? (string) $value : '' ) );
+  }
+
+  /**
    * Sanitize user roles to ensure they're saved as an array
    */
   public function sanitize_user_roles($roles)

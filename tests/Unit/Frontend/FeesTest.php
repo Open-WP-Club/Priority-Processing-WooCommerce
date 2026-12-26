@@ -135,4 +135,36 @@ class FeesTest extends TestCase
         $this->assertSame('', $order->get_meta('_priority_processing'));
         $this->assertFalse($order->saved);
     }
+
+    // -- Store API (Checkout Block) orders ----------------------------------
+
+    public function test_store_api_checkout_hook_is_registered(): void
+    {
+        $this->assertArrayHasKey('woocommerce_store_api_checkout_update_order_from_request', $GLOBALS['_wpp_actions']);
+    }
+
+    public function test_store_api_order_gets_priority_meta_when_session_active(): void
+    {
+        WC()->session->set('priority_processing', true);
+        $order = new WC_Order();
+
+        $this->fees->save_priority_to_store_api_order($order);
+
+        $this->assertSame('yes', $order->get_meta('_priority_processing'));
+        $this->assertTrue($order->saved);
+    }
+
+    public function test_store_api_order_untouched_without_priority_or_when_unavailable(): void
+    {
+        WC()->session->set('priority_processing', false);
+        $order = new WC_Order();
+        $this->fees->save_priority_to_store_api_order($order);
+        $this->assertSame('', $order->get_meta('_priority_processing'));
+
+        WC()->session->set('priority_processing', true);
+        $GLOBALS['_wpp_can_enable'] = false;
+        $this->fees->save_priority_to_store_api_order($order);
+        $this->assertSame('', $order->get_meta('_priority_processing'));
+        $this->assertFalse($order->saved);
+    }
 }
