@@ -11,10 +11,11 @@
  * Text Domain: woo-priority
  * Domain Path: /languages
  * Requires at least: 6.9
- * Requires PHP: 8.1
+ * Requires PHP: 8.2
  * WC requires at least: 9.0
  * WC tested up to: 11.4.1
  * Requires Plugins: woocommerce
+ * Plugin URI: https://github.com/Open-WP-Club/Priority-Processing-WooCommerce
  *
  * @package WooCommerce_Priority_Processing
  * @since 1.0.0
