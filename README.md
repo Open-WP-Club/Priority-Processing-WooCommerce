@@ -27,7 +27,7 @@ Current version: **1.10.0**
 
 - WordPress 6.9+
 - WooCommerce 9.0+ (tested up to 11.4)
-- PHP 8.1+
+- PHP 8.2+
 
 ## Installation
 
