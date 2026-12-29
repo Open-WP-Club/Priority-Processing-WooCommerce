@@ -34,14 +34,14 @@ class Admin_Dashboard
         <div class="wpp-stats-controls">
           <span class="wpp-cache-info">
             <?php if ($cache_info['is_cached']): ?>
-              <small><?php printf(__('Cached for %d hours', 'woo-priority'), $cache_info['cache_duration_hours']); ?></small>
+              <small><?php echo esc_html( sprintf( __( 'Cached for %d hours', 'woo-priority' ), (int) $cache_info['cache_duration_hours'] ) ); ?></small>
             <?php else: ?>
-              <small><?php _e('Live data', 'woo-priority'); ?></small>
+              <small><?php esc_html_e('Live data', 'woo-priority'); ?></small>
             <?php endif; ?>
           </span>
           <button type="button" id="wpp-refresh-stats" class="button button-secondary">
             <span class="dashicons dashicons-update"></span>
-            <?php _e('Refresh Stats', 'woo-priority'); ?>
+            <?php esc_html_e('Refresh Stats', 'woo-priority'); ?>
           </button>
         </div>
       </div>
@@ -50,7 +50,7 @@ class Admin_Dashboard
         <?php $this->render_statistics_cards($stats); ?>
       </div>
 
-      <p class="description"><?php _e('Statistics are cached for 24 hours to improve performance. Click "Refresh Stats" to get the latest data.', 'woo-priority'); ?></p>
+      <p class="description"><?php esc_html_e('Statistics are cached for 24 hours to improve performance. Click "Refresh Stats" to get the latest data.', 'woo-priority'); ?></p>
     </div>
 <?php
   }
@@ -143,10 +143,10 @@ class Admin_Dashboard
 
     foreach ($cards_data as $card) {
       echo '<div class="wpp-stat-card">';
-      echo '<div class="wpp-stat-icon">' . $card['icon'] . '</div>';
+      echo '<div class="wpp-stat-icon">' . esc_html($card['icon']) . '</div>';
       echo '<div class="wpp-stat-content">';
-      echo '<div class="wpp-stat-value" id="' . $card['id'] . '">' . $card['value'] . '</div>';
-      echo '<div class="wpp-stat-label">' . $card['label'] . '</div>';
+      echo '<div class="wpp-stat-value" id="' . esc_attr($card['id']) . '">' . wp_kses_post($card['value']) . '</div>';
+      echo '<div class="wpp-stat-label">' . esc_html($card['label']) . '</div>';
       echo '</div>';
       echo '</div>';
     }
