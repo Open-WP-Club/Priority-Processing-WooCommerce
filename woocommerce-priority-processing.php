@@ -3,7 +3,7 @@
  * Plugin Name: WooCommerce Priority Processing
  * Tested up to: 7.2
  * Description: Add priority processing and express shipping option at checkout
- * Version: 1.10.0
+ * Version: 1.11.0
  * Author: OpenWPClub.com
  * Author URI: https://openwpclub.com
  * License: GPL v2 or later
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Define plugin constants.
 if ( ! defined( 'WPP_VERSION' ) ) {
-	define( 'WPP_VERSION', '1.10.0' );
+	define( 'WPP_VERSION', '1.11.0' );
 }
 if ( ! defined( 'WPP_PLUGIN_DIR' ) ) {
 	define( 'WPP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

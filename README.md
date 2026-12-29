@@ -2,7 +2,7 @@
 
 A WordPress plugin that adds a priority processing and express shipping option to WooCommerce checkout, allowing customers to pay an additional fee for faster order handling.
 
-Current version: **1.10.0**
+Current version: **1.11.0**
 
 ## Features
 
@@ -251,6 +251,13 @@ pnpm run test:e2e
 - **Fallback Support**: Separate admin page if needed
 
 ## Changelog
+
+### 1.11.0
+
+- New: a "Keep data when the plugin is deleted" setting. Tick it to keep the settings and data when the plugin is deleted; unticked, deleting it removes them as before.
+- Admin output is escaped.
+- Requires PHP 8.2.
+- Plugin header completed: requirements, licence and links.
 
 ### 1.10.0
 
