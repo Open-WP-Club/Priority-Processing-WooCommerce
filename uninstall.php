@@ -12,6 +12,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+// Keep everything when the site owner chose to keep the data.
+if ( 'yes' === get_option( 'wpp_keep_data' ) ) {
+	return;
+}
+
 // Remove all plugin options.
 $options = [
 	'wpp_enabled',
@@ -83,3 +88,5 @@ foreach ( $wpp_count_transients as $wpp_option_name ) {
 
 // Remove scheduled cron event.
 wp_clear_scheduled_hook( 'wpp_daily_stats_refresh' );
+
+delete_option( 'wpp_keep_data' );

@@ -187,6 +187,14 @@ class Admin_WC_Settings_Tab {
 				'desc_tip' => __( 'Show a live countdown at checkout until this time (store timezone). Leave empty to disable.', 'woo-priority' ),
 			],
 			[
+				'title'    => __( 'Uninstall', 'woo-priority' ),
+				'desc'     => __( 'Keep data when the plugin is deleted', 'woo-priority' ),
+				'desc_tip' => __( 'When unticked, deleting the plugin from the Plugins screen also removes its settings and data.', 'woo-priority' ),
+				'id'       => 'wpp_keep_data',
+				'type'     => 'checkbox',
+				'default'  => 'no',
+			],
+			[
 				'type' => 'sectionend',
 				'id'   => 'wpp_section_general',
 			],
