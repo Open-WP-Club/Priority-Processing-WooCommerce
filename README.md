@@ -147,7 +147,7 @@ fees, shipping metadata, account messages, order operations, statistics, and
 REST API permissions.
 
 PHPUnit 13 requires PHP 8.4.1 or newer for development. This does not change
-the plugin's PHP 8.1 runtime requirement.
+the plugin's PHP 8.2 runtime requirement.
 
 ```bash
 composer install

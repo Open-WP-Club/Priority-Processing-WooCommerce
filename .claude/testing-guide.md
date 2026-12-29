@@ -224,9 +224,7 @@ WPP: Blocks checkout integration registered successfully
 - [ ] Works with latest WooCommerce
 
 ### PHP Versions
-- [ ] PHP 7.4
-- [ ] PHP 8.0
-- [ ] PHP 8.1
+- [ ] PHP 8.2
 - [ ] PHP 8.2
 
 ### Themes
