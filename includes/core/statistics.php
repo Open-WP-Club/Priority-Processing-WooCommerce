@@ -61,10 +61,15 @@ class Core_Statistics {
 	 * @return int
 	 */
 	private function count_orders( array $args ): int {
-		$result = wc_get_orders( array_merge( $args, [
-			'paginate' => true,
-			'limit'    => 1,
-		] ) );
+		$result = wc_get_orders(
+			array_merge(
+				$args,
+				[
+					'paginate' => true,
+					'limit'    => 1,
+				]
+			)
+		);
 
 		return (int) ( $result->total ?? 0 );
 	}
@@ -106,17 +111,32 @@ class Core_Statistics {
 		// shifting "today" by the store's offset).
 		$today = new DateTimeImmutable( 'today', wp_timezone() );
 
-		$stats['today_priority_orders'] = $this->count_orders( array_merge( $priority_base, [
-			'date_created' => '>=' . $today->getTimestamp(),
-		] ) );
+		$stats['today_priority_orders'] = $this->count_orders(
+			array_merge(
+				$priority_base,
+				[
+					'date_created' => '>=' . $today->getTimestamp(),
+				]
+			)
+		);
 
-		$stats['this_week_priority_orders'] = $this->count_orders( array_merge( $priority_base, [
-			'date_created' => '>=' . $today->modify( 'monday this week' )->getTimestamp(),
-		] ) );
+		$stats['this_week_priority_orders'] = $this->count_orders(
+			array_merge(
+				$priority_base,
+				[
+					'date_created' => '>=' . $today->modify( 'monday this week' )->getTimestamp(),
+				]
+			)
+		);
 
-		$stats['this_month_priority_orders'] = $this->count_orders( array_merge( $priority_base, [
-			'date_created' => '>=' . $today->modify( 'first day of this month' )->getTimestamp(),
-		] ) );
+		$stats['this_month_priority_orders'] = $this->count_orders(
+			array_merge(
+				$priority_base,
+				[
+					'date_created' => '>=' . $today->modify( 'first day of this month' )->getTimestamp(),
+				]
+			)
+		);
 
 		$stats['total_orders'] = $this->count_orders( [ 'status' => $all_statuses ] );
 
@@ -164,22 +184,22 @@ class Core_Statistics {
 						if ( $amount > 0 ) {
 							$priority_revenue += $amount;
 							$total_fee_amount += $amount;
-							$fee_count++;
+							++$fee_count;
 						}
 						continue;
 					}
 
 					foreach ( $order->get_fees() as $fee ) {
 						if ( Frontend_Fees::is_priority_fee( $fee, (string) $fee_label ) ) {
-							$amount           = floatval( $fee->get_total() );
+							$amount            = floatval( $fee->get_total() );
 							$priority_revenue += $amount;
 							$total_fee_amount += $amount;
-							$fee_count++;
+							++$fee_count;
 						}
 					}
 				}
 
-				$page++;
+				++$page;
 			} while ( $page <= $result->max_num_pages );
 
 			wpp_log( 'Revenue calculation complete (' . $result->total . ' orders, ' . $fee_count . ' fees)' );
@@ -210,41 +230,64 @@ class Core_Statistics {
 			$since_30d    = $today->modify( '-30 days' )->getTimestamp();
 			$all_statuses = array_keys( wc_get_order_statuses() );
 
-			$recent_all      = $this->count_orders( [ 'status' => $all_statuses, 'date_created' => '>=' . $since_30d ] );
-			$recent_priority = $this->count_orders( [
-				'status'     => $all_statuses,
-				'meta_key'   => '_priority_processing',
-				'meta_value' => 'yes',
-				'date_created' => '>=' . $since_30d,
-			] );
+			$recent_all                 = $this->count_orders(
+				[
+					'status'       => $all_statuses,
+					'date_created' => '>=' . $since_30d,
+				]
+			);
+			$recent_priority            = $this->count_orders(
+				[
+					'status'       => $all_statuses,
+					'meta_key'     => '_priority_processing',
+					'meta_value'   => 'yes',
+					'date_created' => '>=' . $since_30d,
+				]
+			);
 			$stats['priority_rate_30d'] = $recent_all > 0 ? round( $recent_priority / $recent_all * 100, 1 ) : 0.0;
 
-			$stats['month_priority_revenue'] = $this->sum_priority_fees( [
-				'meta_key'     => '_priority_processing',
-				'meta_value'   => 'yes',
-				'status'       => [ 'completed', 'processing', 'on-hold', 'pending' ],
-				'date_created' => '>=' . $today->modify( 'first day of this month' )->getTimestamp(),
-			] );
+			$stats['month_priority_revenue'] = $this->sum_priority_fees(
+				[
+					'meta_key'     => '_priority_processing',
+					'meta_value'   => 'yes',
+					'status'       => [ 'completed', 'processing', 'on-hold', 'pending' ],
+					'date_created' => '>=' . $today->modify( 'first day of this month' )->getTimestamp(),
+				]
+			);
 
-			$completed = [
+			$completed                   = [
 				'status'         => [ 'completed' ],
 				'date_completed' => '>=' . $since_30d,
 				'limit'          => self::COMPLETION_SAMPLE,
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 			];
-			$stats['avg_priority_hours'] = self::average_completion_hours( wc_get_orders( array_merge( $completed, [
-				'meta_key'   => '_priority_processing',
-				'meta_value' => 'yes',
-			] ) ) );
-			$stats['avg_standard_hours'] = self::average_completion_hours( wc_get_orders( array_merge( $completed, [
-				'meta_query' => [
-					[
-						'key'     => '_priority_processing',
-						'compare' => 'NOT EXISTS',
-					],
-				],
-			] ) ) );
+			$stats['avg_priority_hours'] = self::average_completion_hours(
+				wc_get_orders(
+					array_merge(
+						$completed,
+						[
+							'meta_key'   => '_priority_processing',
+							'meta_value' => 'yes',
+						]
+					)
+				)
+			);
+			$stats['avg_standard_hours'] = self::average_completion_hours(
+				wc_get_orders(
+					array_merge(
+						$completed,
+						[
+							'meta_query' => [
+								[
+									'key'     => '_priority_processing',
+									'compare' => 'NOT EXISTS',
+								],
+							],
+						]
+					)
+				)
+			);
 		} catch ( Exception $e ) {
 			wpp_log( 'Error calculating performance statistics: ' . $e->getMessage() );
 		}
@@ -263,7 +306,16 @@ class Core_Statistics {
 		$page      = 1;
 
 		do {
-			$result = wc_get_orders( array_merge( $args, [ 'limit' => 100, 'paginate' => true, 'paged' => $page ] ) );
+			$result = wc_get_orders(
+				array_merge(
+					$args,
+					[
+						'limit'    => 100,
+						'paginate' => true,
+						'paged'    => $page,
+					]
+				)
+			);
 			foreach ( $result->orders as $order ) {
 				$stored = $order->get_meta( '_priority_fee_amount' );
 				if ( '' !== $stored && is_numeric( $stored ) ) {
@@ -276,7 +328,7 @@ class Core_Statistics {
 					}
 				}
 			}
-			$page++;
+			++$page;
 		} while ( $page <= (int) $result->max_num_pages );
 
 		return round( $total, 2 );
@@ -395,11 +447,13 @@ class Core_Statistics {
 
 			wpp_log( 'Statistics refreshed via AJAX' );
 
-			wp_send_json_success( [
-				'stats'     => $stats,
-				'formatted' => $formatted,
-				'message'   => __( 'Statistics updated successfully', 'woo-priority' ),
-			] );
+			wp_send_json_success(
+				[
+					'stats'     => $stats,
+					'formatted' => $formatted,
+					'message'   => __( 'Statistics updated successfully', 'woo-priority' ),
+				]
+			);
 		} catch ( Exception $e ) {
 			wpp_log( 'Error refreshing statistics: ' . $e->getMessage() );
 			wp_send_json_error( 'Error refreshing statistics: ' . $e->getMessage() );

@@ -154,7 +154,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '5.00',
 				'desc_tip'          => __( 'Amount to charge for priority processing and express shipping. Used when the fee type (Fee Rules) is a fixed amount.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'    => __( 'Fee Label', 'woo-priority' ),
@@ -169,7 +172,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc_tip'          => __( 'Minimum cart subtotal required to show the priority option. Set to 0 to disable.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'             => __( 'Daily Limit', 'woo-priority' ),
@@ -177,7 +183,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc'              => __( 'Maximum number of priority orders per day. Once reached, the option is hidden or disabled for customers. Set to 0 for unlimited.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '1', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '1',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'    => __( 'Same-Day Cutoff Time', 'woo-priority' ),
@@ -208,7 +217,12 @@ class Admin_WC_Settings_Tab {
 		$roles      = class_exists( 'Core_Permissions' ) ? Core_Permissions::get_available_user_roles() : [];
 		$categories = [];
 		if ( function_exists( 'get_terms' ) ) {
-			$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false ] );
+			$terms = get_terms(
+				[
+					'taxonomy'   => 'product_cat',
+					'hide_empty' => false,
+				]
+			);
 			if ( is_array( $terms ) ) {
 				foreach ( $terms as $term ) {
 					$categories[ (string) $term->term_id ] = $term->name;
@@ -239,7 +253,11 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc_tip'          => __( 'Percent of the products subtotal charged when the fee type is a percentage.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0', 'max' => '100' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+					'max'  => '100',
+				],
 			],
 			[
 				'title'             => __( 'Minimum Fee', 'woo-priority' ),
@@ -247,7 +265,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc_tip'          => __( 'Lowest percentage fee. Set to 0 for no minimum.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'             => __( 'Maximum Fee', 'woo-priority' ),
@@ -255,7 +276,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc_tip'          => __( 'Highest percentage fee. Set to 0 for no maximum.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'             => __( 'Free Above Subtotal', 'woo-priority' ),
@@ -263,7 +287,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc'              => __( 'Priority processing is free when the products subtotal reaches this amount. Customers below it see a hint. Set to 0 to disable.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'    => __( 'Free for Roles', 'woo-priority' ),
@@ -341,8 +368,8 @@ class Admin_WC_Settings_Tab {
 				'type'        => 'textarea',
 				'css'         => 'min-width: 350px; height: 110px;',
 				'default'     => '',
-				'placeholder' => "12-25
-2027-04-30",
+				'placeholder' => '12-25
+2027-04-30',
 				'desc'        => __( 'One date per line: YYYY-MM-DD for a single day or MM-DD for a holiday every year.', 'woo-priority' ),
 				'desc_tip'    => false,
 			],
@@ -376,7 +403,10 @@ class Admin_WC_Settings_Tab {
 				'type'              => 'number',
 				'default'           => '0',
 				'desc'              => __( 'Priority orders still Processing or On hold after this many hours are flagged as overdue on the orders list, with a warning in the admin. Set to 0 to disable.', 'woo-priority' ),
-				'custom_attributes' => [ 'step' => '1', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '1',
+					'min'  => '0',
+				],
 			],
 			[
 				'title'   => __( 'Open Priority Orders First', 'woo-priority' ),
@@ -547,7 +577,10 @@ class Admin_WC_Settings_Tab {
 				'id'                => "wpp_{$key}_message_threshold",
 				'type'              => 'number',
 				'default'           => '0',
-				'custom_attributes' => [ 'step' => '0.01', 'min' => '0' ],
+				'custom_attributes' => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
 			];
 			$fields[] = [
 				'title'    => $messages_title,

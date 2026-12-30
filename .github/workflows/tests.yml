@@ -6,6 +6,11 @@ on:
   pull_request:
 
 jobs:
+  quality:
+    # PHPCS with the WordPress security sniffs, PHPStan, header, license,
+    # secrets and dependency checks: the same ones the git hooks run.
+    uses: Open-WP-Club/.github/.github/workflows/quality.yml@main
+
   phpunit:
     runs-on: ubuntu-latest
 

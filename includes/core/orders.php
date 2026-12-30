@@ -189,14 +189,14 @@ class Core_Orders {
 	 * @return string
 	 */
 	private function get_priority_meta_box_inner_html( WC_Order $order ): string {
-		$order_id    = $order->get_id();
+		$order_id     = $order->get_id();
 		$has_priority = $order->get_meta( '_priority_processing' ) === 'yes';
-		$fee_amount  = Core_Fee::get_order_amount( $order );
-		$fee_label   = get_option( 'wpp_fee_label', 'Priority Processing & Express Shipping' );
-		$dispatch    = Core_Schedule::get_order_dispatch_label( $order );
-		$waiting     = Core_Sla::get_waiting_label( $order );
-		$upgrade_id  = (int) $order->get_meta( Frontend_Upgrade::PARENT_META );
-		$will_refund = $has_priority && self::refund_applies( $order );
+		$fee_amount   = Core_Fee::get_order_amount( $order );
+		$fee_label    = get_option( 'wpp_fee_label', 'Priority Processing & Express Shipping' );
+		$dispatch     = Core_Schedule::get_order_dispatch_label( $order );
+		$waiting      = Core_Sla::get_waiting_label( $order );
+		$upgrade_id   = (int) $order->get_meta( Frontend_Upgrade::PARENT_META );
+		$will_refund  = $has_priority && self::refund_applies( $order );
 
 		$existing_fee = null;
 		foreach ( $order->get_fees() as $fee ) {
@@ -324,14 +324,16 @@ class Core_Orders {
 
 			$this->apply_priority_change( $order, $action );
 
-			wp_send_json_success( [
-				'message'       => $message,
-				'order_id'      => $order_id,
-				'action'        => $action,
-				'new_total'     => $order->get_formatted_order_total(),
-				'has_priority'  => ( $action === 'add' ),
-				'meta_box_html' => $this->get_priority_meta_box_inner_html( $order ),
-			] );
+			wp_send_json_success(
+				[
+					'message'       => $message,
+					'order_id'      => $order_id,
+					'action'        => $action,
+					'new_total'     => $order->get_formatted_order_total(),
+					'has_priority'  => ( $action === 'add' ),
+					'meta_box_html' => $this->get_priority_meta_box_inner_html( $order ),
+				]
+			);
 
 		} catch ( RuntimeException $e ) {
 			// Refund refused by the payment gateway: its message tells the merchant why.
@@ -541,7 +543,7 @@ class Core_Orders {
 				'refund_total' => $total,
 				'refund_tax'   => $taxes,
 			];
-			$amount += $total + array_sum( $taxes );
+			$amount               += $total + array_sum( $taxes );
 		}
 
 		if ( $amount <= 0 ) {
@@ -636,11 +638,15 @@ class Core_Orders {
 		wp_enqueue_style( 'wpp-order-admin', WPP_PLUGIN_URL . 'assets/css/order-admin.css', [], WPP_VERSION );
 		wp_enqueue_script( 'wpp-order-admin', WPP_PLUGIN_URL . 'assets/js/order-admin.js', [ 'jquery' ], WPP_VERSION, true );
 
-		wp_localize_script( 'wpp-order-admin', 'wpp_order_admin', [
-			'ajax_url'         => admin_url( 'admin-ajax.php' ),
-			'error_title'      => __( 'Error:', 'woo-priority' ),
-			'connection_error' => __( 'Connection error. Please try again.', 'woo-priority' ),
-		] );
+		wp_localize_script(
+			'wpp-order-admin',
+			'wpp_order_admin',
+			[
+				'ajax_url'         => admin_url( 'admin-ajax.php' ),
+				'error_title'      => __( 'Error:', 'woo-priority' ),
+				'connection_error' => __( 'Connection error. Please try again.', 'woo-priority' ),
+			]
+		);
 	}
 
 	/**

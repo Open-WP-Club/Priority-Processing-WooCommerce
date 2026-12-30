@@ -37,17 +37,25 @@ class WPP_REST_Controller {
 	 * Register REST routes
 	 */
 	public function register_routes(): void {
-		register_rest_route( self::ROUTE_NAMESPACE, '/stats', [
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => [ $this, 'get_stats' ],
-			'permission_callback' => [ $this, 'check_permission' ],
-		] );
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			'/stats',
+			[
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => [ $this, 'get_stats' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
 
-		register_rest_route( self::ROUTE_NAMESPACE, '/stats/refresh', [
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => [ $this, 'refresh_stats' ],
-			'permission_callback' => [ $this, 'check_permission' ],
-		] );
+		register_rest_route(
+			self::ROUTE_NAMESPACE,
+			'/stats/refresh',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'refresh_stats' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
 	}
 
 	/**
@@ -71,10 +79,12 @@ class WPP_REST_Controller {
 		$stats     = $statistics->get_statistics();
 		$formatted = $statistics->get_formatted_statistics( $stats );
 
-		return new WP_REST_Response( [
-			'stats'     => $stats,
-			'formatted' => $formatted,
-		] );
+		return new WP_REST_Response(
+			[
+				'stats'     => $stats,
+				'formatted' => $formatted,
+			]
+		);
 	}
 
 	/**
@@ -91,11 +101,13 @@ class WPP_REST_Controller {
 		$stats     = $statistics->get_statistics( true );
 		$formatted = $statistics->get_formatted_statistics( $stats );
 
-		return new WP_REST_Response( [
-			'stats'     => $stats,
-			'formatted' => $formatted,
-			'message'   => __( 'Statistics refreshed successfully', 'woo-priority' ),
-		] );
+		return new WP_REST_Response(
+			[
+				'stats'     => $stats,
+				'formatted' => $formatted,
+				'message'   => __( 'Statistics refreshed successfully', 'woo-priority' ),
+			]
+		);
 	}
 
 	/**

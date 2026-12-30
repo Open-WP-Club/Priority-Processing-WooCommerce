@@ -117,13 +117,17 @@ class Admin_Menu {
 			true
 		);
 
-		wp_localize_script( 'wpp-admin-js', 'wpp_admin_ajax', [
-			'ajax_url'          => admin_url( 'admin-ajax.php' ),
-			'nonce'             => wp_create_nonce( 'wpp_admin_nonce' ),
-			'refreshing_text'   => __( 'Refreshing…', 'woo-priority' ),
-			'refresh_text'      => __( 'Refresh Stats', 'woo-priority' ),
-			'error_refresh'     => __( 'Failed to refresh statistics. Please try again.', 'woo-priority' ),
-		] );
+		wp_localize_script(
+			'wpp-admin-js',
+			'wpp_admin_ajax',
+			[
+				'ajax_url'        => admin_url( 'admin-ajax.php' ),
+				'nonce'           => wp_create_nonce( 'wpp_admin_nonce' ),
+				'refreshing_text' => __( 'Refreshing…', 'woo-priority' ),
+				'refresh_text'    => __( 'Refresh Stats', 'woo-priority' ),
+				'error_refresh'   => __( 'Failed to refresh statistics. Please try again.', 'woo-priority' ),
+			]
+		);
 	}
 
 	/**

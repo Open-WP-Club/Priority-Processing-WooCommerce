@@ -337,7 +337,7 @@ Clearly labelled promotional campaigns, separate from our supporters.
 
 ## License
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+Licensed under the GPL v2 or later. See [LICENSE](LICENSE) for details.
 
 ## Author
 

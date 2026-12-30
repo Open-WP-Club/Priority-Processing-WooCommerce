@@ -170,6 +170,4 @@ class Frontend_Fees {
 
 		$order->save();
 	}
-
-
 }

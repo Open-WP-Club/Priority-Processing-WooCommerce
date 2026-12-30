@@ -14,9 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Admin_Order_List {
 
-	public const FILTER_PARAM = 'wpp_priority_filter';
-	public const FILTER_YES   = 'priority';
-	public const FILTER_NO    = 'not_priority';
+	public const FILTER_PARAM   = 'wpp_priority_filter';
+	public const FILTER_YES     = 'priority';
+	public const FILTER_NO      = 'not_priority';
 	public const FILTER_OVERDUE = 'overdue';
 
 	public const COLUMN = 'wpp_priority';
@@ -360,7 +360,7 @@ class Admin_Order_List {
 	 * @param array $actions Existing bulk actions.
 	 */
 	public function register_bulk_actions( $actions ): array {
-		$actions   = is_array( $actions ) ? $actions : [];
+		$actions                        = is_array( $actions ) ? $actions : [];
 		$actions[ self::ACTION_MARK ]   = __( 'Mark as priority', 'woo-priority' );
 		$actions[ self::ACTION_REMOVE ] = __( 'Remove priority', 'woo-priority' );
 		return $actions;
