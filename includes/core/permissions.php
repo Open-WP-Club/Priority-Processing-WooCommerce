@@ -20,229 +20,228 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.0.0
  */
 class Core_Permissions {
-  /**
-   * Check if current user can access priority processing
-   * 
-   * @return bool
-   */
-  public static function can_access_priority_processing() {
-    // Shop managers and administrators always have access
-    if (current_user_can('manage_woocommerce') || current_user_can('administrator')) {
-      return true;
-    }
+	/**
+	 * Check if current user can access priority processing
+	 *
+	 * @return bool
+	 */
+	public static function can_access_priority_processing() {
+		// Shop managers and administrators always have access
+		if ( current_user_can( 'manage_woocommerce' ) || current_user_can( 'administrator' ) ) {
+			return true;
+		}
 
-    // Get allowed user roles
-    $allowed_roles = self::get_allowed_user_roles();
+		// Get allowed user roles
+		$allowed_roles = self::get_allowed_user_roles();
 
-    // Check if guests are allowed
-    $allow_guests = get_option('wpp_allow_guests', '1');
+		// Check if guests are allowed
+		$allow_guests = get_option( 'wpp_allow_guests', '1' );
 
-    // If user is not logged in
-    if (!is_user_logged_in()) {
-      return $allow_guests === '1' || $allow_guests === 'yes';
-    }
+		// If user is not logged in
+		if ( ! is_user_logged_in() ) {
+			return $allow_guests === '1' || $allow_guests === 'yes';
+		}
 
-    // Get current user
-    $user = wp_get_current_user();
+		// Get current user
+		$user = wp_get_current_user();
 
-    // If no roles are set, allow all logged-in users
-    if (empty($allowed_roles)) {
-      return true;
-    }
+		// If no roles are set, allow all logged-in users
+		if ( empty( $allowed_roles ) ) {
+			return true;
+		}
 
-    // Check if user has any of the allowed roles
-    if (!empty($user->roles)) {
-      foreach ($user->roles as $role) {
-        if (in_array($role, $allowed_roles)) {
-          return true;
-        }
-      }
-    }
+		// Check if user has any of the allowed roles
+		if ( ! empty( $user->roles ) ) {
+			foreach ( $user->roles as $role ) {
+				if ( in_array( $role, $allowed_roles ) ) {
+					return true;
+				}
+			}
+		}
 
-    return false;
-  }
+		return false;
+	}
 
-  /**
-   * Check if a specific user ID can access priority processing
-   * 
-   * @param int $user_id User ID to check
-   * @return bool
-   */
-  public static function user_can_access($user_id)
-  {
-    if (empty($user_id)) {
-      return self::can_access_priority_processing();
-    }
+	/**
+	 * Check if a specific user ID can access priority processing
+	 *
+	 * @param int $user_id User ID to check
+	 * @return bool
+	 */
+	public static function user_can_access( $user_id ) {
+		if ( empty( $user_id ) ) {
+			return self::can_access_priority_processing();
+		}
 
-    $user = get_user_by('id', $user_id);
-    if (!$user) {
-      return false;
-    }
+		$user = get_user_by( 'id', $user_id );
+		if ( ! $user ) {
+			return false;
+		}
 
-    // Check for admin/shop manager capabilities
-    if (user_can($user_id, 'manage_woocommerce') || user_can($user_id, 'administrator')) {
-      return true;
-    }
+		// Check for admin/shop manager capabilities
+		if ( user_can( $user_id, 'manage_woocommerce' ) || user_can( $user_id, 'administrator' ) ) {
+			return true;
+		}
 
-    $allowed_roles = self::get_allowed_user_roles();
+		$allowed_roles = self::get_allowed_user_roles();
 
-    // If no roles are set, allow all users
-    if (empty($allowed_roles)) {
-      return true;
-    }
+		// If no roles are set, allow all users
+		if ( empty( $allowed_roles ) ) {
+			return true;
+		}
 
-    // Check if user has any of the allowed roles
-    if (!empty($user->roles)) {
-      foreach ($user->roles as $role) {
-        if (in_array($role, $allowed_roles)) {
-          return true;
-        }
-      }
-    }
+		// Check if user has any of the allowed roles
+		if ( ! empty( $user->roles ) ) {
+			foreach ( $user->roles as $role ) {
+				if ( in_array( $role, $allowed_roles ) ) {
+					return true;
+				}
+			}
+		}
 
-    return false;
-  }
+		return false;
+	}
 
-  /**
-   * Get list of all available user roles
-   * 
-   * @return array
-   */
-  public static function get_available_roles() {
-    global $wp_roles;
+	/**
+	 * Get list of all available user roles
+	 *
+	 * @return array
+	 */
+	public static function get_available_roles() {
+		global $wp_roles;
 
-    if (!isset($wp_roles)) {
-      $wp_roles = new WP_Roles();
-    }
+		if ( ! isset( $wp_roles ) ) {
+			$wp_roles = new WP_Roles();
+		}
 
-    $roles = [];
-    foreach ($wp_roles->get_names() as $role_slug => $role_name) {
-      $roles[$role_slug] = $role_name;
-    }
+		$roles = [];
+		foreach ( $wp_roles->get_names() as $role_slug => $role_name ) {
+			$roles[ $role_slug ] = $role_name;
+		}
 
-    return $roles;
-  }
+		return $roles;
+	}
 
-  /**
-   * Get allowed user roles as array (for settings page)
-   * Ensures proper format
-   * 
-   * @return array
-   */
-  public static function get_allowed_user_roles() {
-    $allowed_roles = get_option('wpp_allowed_user_roles', ['customer']);
+	/**
+	 * Get allowed user roles as array (for settings page)
+	 * Ensures proper format
+	 *
+	 * @return array
+	 */
+	public static function get_allowed_user_roles() {
+		$allowed_roles = get_option( 'wpp_allowed_user_roles', [ 'customer' ] );
 
-    // Ensure it's always an array
-    if (!is_array($allowed_roles)) {
-      $allowed_roles = !empty($allowed_roles) ? [$allowed_roles] : ['customer'];
-      // Fix the option in database to prevent future issues
-      update_option('wpp_allowed_user_roles', $allowed_roles);
-    }
+		// Ensure it's always an array
+		if ( ! is_array( $allowed_roles ) ) {
+			$allowed_roles = ! empty( $allowed_roles ) ? [ $allowed_roles ] : [ 'customer' ];
+			// Fix the option in database to prevent future issues
+			update_option( 'wpp_allowed_user_roles', $allowed_roles );
+		}
 
-    return $allowed_roles;
-  }
+		return $allowed_roles;
+	}
 
-  /**
-   * Get all available user roles for the settings (excludes admin roles)
-   * 
-   * @return array
-   */
-  public static function get_available_user_roles() {
-    global $wp_roles;
+	/**
+	 * Get all available user roles for the settings (excludes admin roles)
+	 *
+	 * @return array
+	 */
+	public static function get_available_user_roles() {
+		global $wp_roles;
 
-    if (!isset($wp_roles)) {
-      $wp_roles = new WP_Roles();
-    }
+		if ( ! isset( $wp_roles ) ) {
+			$wp_roles = new WP_Roles();
+		}
 
-    $roles = [];
-    foreach ($wp_roles->roles as $role_key => $role_data) {
-      // Skip administrator and shop_manager as they have special handling
-      if (!in_array($role_key, ['administrator', 'shop_manager'])) {
-        $roles[$role_key] = $role_data['name'];
-      }
-    }
+		$roles = [];
+		foreach ( $wp_roles->roles as $role_key => $role_data ) {
+			// Skip administrator and shop_manager as they have special handling
+			if ( ! in_array( $role_key, [ 'administrator', 'shop_manager' ] ) ) {
+				$roles[ $role_key ] = $role_data['name'];
+			}
+		}
 
-    return $roles;
-  }
+		return $roles;
+	}
 
-  /**
-   * Get current permission summary for admin display
-   *
-   * @return array
-   */
-  public static function get_permission_summary() {
-    $allowed_roles = self::get_allowed_user_roles();
-    $allow_guests = get_option('wpp_allow_guests', '1');
+	/**
+	 * Get current permission summary for admin display
+	 *
+	 * @return array
+	 */
+	public static function get_permission_summary() {
+		$allowed_roles = self::get_allowed_user_roles();
+		$allow_guests  = get_option( 'wpp_allow_guests', '1' );
 
-    $summary = [];
+		$summary = [];
 
-    // Always include shop managers
-    $summary[] = __('Shop Managers & Administrators', 'woo-priority');
+		// Always include shop managers
+		$summary[] = __( 'Shop Managers & Administrators', 'woo-priority' );
 
-    // Add selected roles
-    $available_roles = self::get_available_user_roles();
-    foreach ($allowed_roles as $role_key) {
-      if (isset($available_roles[$role_key])) {
-        $summary[] = $available_roles[$role_key];
-      }
-    }
+		// Add selected roles
+		$available_roles = self::get_available_user_roles();
+		foreach ( $allowed_roles as $role_key ) {
+			if ( isset( $available_roles[ $role_key ] ) ) {
+				$summary[] = $available_roles[ $role_key ];
+			}
+		}
 
-    // Add guests if allowed
-    if ($allow_guests === '1') {
-      $summary[] = __('Guest Users', 'woo-priority');
-    }
+		// Add guests if allowed
+		if ( $allow_guests === '1' ) {
+			$summary[] = __( 'Guest Users', 'woo-priority' );
+		}
 
-    return $summary;
-  }
+		return $summary;
+	}
 
-  /**
-   * Check if priority processing is active in current session
-   * Shared utility method used across multiple classes
-   *
-   * @since 1.4.2
-   * @return bool True if priority processing is active
-   */
-  public static function is_priority_active(): bool {
-    if (!WC()->session) {
-      return false;
-    }
+	/**
+	 * Check if priority processing is active in current session
+	 * Shared utility method used across multiple classes
+	 *
+	 * @since 1.4.2
+	 * @return bool True if priority processing is active
+	 */
+	public static function is_priority_active(): bool {
+		if ( ! WC()->session ) {
+			return false;
+		}
 
-    $priority = WC()->session->get('priority_processing', false);
-    return ($priority === true || $priority === '1' || $priority === 1);
-  }
+		$priority = WC()->session->get( 'priority_processing', false );
+		return ( $priority === true || $priority === '1' || $priority === 1 );
+	}
 
-  /**
-   * Check whether priority processing may be enabled for the current request.
-   *
-   * This is intentionally enforced server-side as well as in the checkout UI,
-   * so a stale session or a crafted AJAX/Store API request cannot bypass the
-   * feature and role settings.
-   *
-   * @since 1.7.1
-   * @return bool
-   */
-  public static function can_enable_priority_processing(): bool {
-    if ( get_option( 'wpp_enabled', '0' ) !== '1' || ! self::can_access_priority_processing() ) {
-      return false;
-    }
+	/**
+	 * Check whether priority processing may be enabled for the current request.
+	 *
+	 * This is intentionally enforced server-side as well as in the checkout UI,
+	 * so a stale session or a crafted AJAX/Store API request cannot bypass the
+	 * feature and role settings.
+	 *
+	 * @since 1.7.1
+	 * @return bool
+	 */
+	public static function can_enable_priority_processing(): bool {
+		if ( get_option( 'wpp_enabled', '0' ) !== '1' || ! self::can_access_priority_processing() ) {
+			return false;
+		}
 
-    // Daily limit: sold-out days block new activations (existing orders are untouched).
-    if ( class_exists( 'Core_Limits' ) && Core_Limits::is_limit_reached() ) {
-      return false;
-    }
+		// Daily limit: sold-out days block new activations (existing orders are untouched).
+		if ( class_exists( 'Core_Limits' ) && Core_Limits::is_limit_reached() ) {
+			return false;
+		}
 
-    // Excluded products or categories in the cart.
-    if ( class_exists( 'Core_Fee' ) && Core_Fee::cart_has_excluded_items() ) {
-      return false;
-    }
+		// Excluded products or categories in the cart.
+		if ( class_exists( 'Core_Fee' ) && Core_Fee::cart_has_excluded_items() ) {
+			return false;
+		}
 
-    $minimum = max( 0.0, (float) get_option( 'wpp_min_order_amount', '0' ) );
-    if ( $minimum <= 0 ) {
-      return true;
-    }
+		$minimum = max( 0.0, (float) get_option( 'wpp_min_order_amount', '0' ) );
+		if ( $minimum <= 0 ) {
+			return true;
+		}
 
-    return function_exists( 'WC' )
-      && WC()->cart
-      && (float) WC()->cart->get_subtotal() >= $minimum;
-  }
+		return function_exists( 'WC' )
+		&& WC()->cart
+		&& (float) WC()->cart->get_subtotal() >= $minimum;
+	}
 }

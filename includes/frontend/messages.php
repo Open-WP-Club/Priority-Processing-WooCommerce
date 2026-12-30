@@ -242,7 +242,7 @@ class Frontend_Messages {
 		$default = 'wpp_cart_messages' === $option_name
 			? self::get_default_cart_messages()
 			: self::get_default_product_messages();
-		$raw = (string) get_option( $option_name, $default );
+		$raw     = (string) get_option( $option_name, $default );
 
 		$messages = array_values(
 			array_filter(

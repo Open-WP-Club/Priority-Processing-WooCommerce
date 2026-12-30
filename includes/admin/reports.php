@@ -80,8 +80,8 @@ class Admin_Reports {
 	 * @return array<string, mixed>
 	 */
 	public function add_query_arg( $args ): array {
-		$args = (array) $args;
-		$args[ self::PARAM ] = self::sanitize_filter( $args[ self::PARAM ] ?? self::get_request_filter() );
+		$args                 = (array) $args;
+		$args[ self::PARAM ]  = self::sanitize_filter( $args[ self::PARAM ] ?? self::get_request_filter() );
 		self::$current_filter = $args[ self::PARAM ];
 
 		return $args;
@@ -254,19 +254,23 @@ class Admin_Reports {
 			true
 		);
 
-		wp_localize_script( 'wpp-analytics', 'wppAnalytics', [
-			'param'  => self::PARAM,
-			'field'  => self::FIELD,
-			'labels' => [
-				'filter'      => __( 'Priority', 'woo-priority' ),
-				'all'         => __( 'All orders', 'woo-priority' ),
-				'priority'    => __( 'Priority only', 'woo-priority' ),
-				'notPriority' => __( 'Not priority', 'woo-priority' ),
-				'column'      => __( 'Priority', 'woo-priority' ),
-				'yes'         => __( 'Yes', 'woo-priority' ),
-				'no'          => __( 'No', 'woo-priority' ),
-			],
-		] );
+		wp_localize_script(
+			'wpp-analytics',
+			'wppAnalytics',
+			[
+				'param'  => self::PARAM,
+				'field'  => self::FIELD,
+				'labels' => [
+					'filter'      => __( 'Priority', 'woo-priority' ),
+					'all'         => __( 'All orders', 'woo-priority' ),
+					'priority'    => __( 'Priority only', 'woo-priority' ),
+					'notPriority' => __( 'Not priority', 'woo-priority' ),
+					'column'      => __( 'Priority', 'woo-priority' ),
+					'yes'         => __( 'Yes', 'woo-priority' ),
+					'no'          => __( 'No', 'woo-priority' ),
+				],
+			]
+		);
 	}
 
 	private static function is_analytics_page( string $hook ): bool {

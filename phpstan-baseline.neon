@@ -1,0 +1,163 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Property Admin_Dashboard\:\:\$settings_handler is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: includes/admin/dashboard.php
+
+		-
+			message: '#^Property Admin_Menu\:\:\$dashboard is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: includes/admin/menu.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>admin_settings" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: includes/admin/wc-settings-tab.php
+
+		-
+			message: '#^Call to function method_exists\(\) with WC_Order and ''get_coupon_codes'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/core/fee.php
+
+		-
+			message: '#^Call to function method_exists\(\) with WC_Order and ''get_customer_id'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/core/fee.php
+
+		-
+			message: '#^Call to function method_exists\(\) with WC_Order and ''get_items'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/core/fee.php
+
+		-
+			message: '#^Call to function method_exists\(\) with WC_Order and ''get_subtotal'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: includes/core/fee.php
+
+		-
+			message: '#^Property WP_User\:\:\$roles \(array\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: includes/core/fee.php
+
+		-
+			message: '#^Property WooCommerce\:\:\$cart \(WC_Cart\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: includes/core/fee.php
+
+		-
+			message: '#^Call to function method_exists\(\) with WC_Order and ''is_paid'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/core/orders.php
+
+		-
+			message: '#^Parameter \#1 \$amount of method WC_Order_Item_Fee\:\:set_total\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/core/orders.php
+
+		-
+			message: '#^Parameter \#1 \$price of function wc_price expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/core/orders.php
+
+		-
+			message: '#^Parameter \#1 \$value of method WC_Order_Item_Fee\:\:set_amount\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/core/orders.php
+
+		-
+			message: '#^Parameter \#2 \$is_customer_note of method WC_Order\:\:add_order_note\(\) expects int, false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: includes/core/orders.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/core/orders.php
+
+		-
+			message: '#^Method Core_Schedule\:\:get_weekday_options\(\) should return array\<string, string\> but returns array\<int, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/core/schedule.php
+
+		-
+			message: '#^Call to function method_exists\(\) with WC_Order and ''get_date_created'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/core/sla.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Core_Limits'' and ''is_limit_reached'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/frontend/cart-button.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/frontend/fees.php
+
+		-
+			message: '#^Access to an undefined property WC_Shipping_Rate\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/frontend/shipping.php
+
+		-
+			message: '#^Method WC_Shipping_Rate\:\:add_meta_data\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 5
+			path: includes/frontend/shipping.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Shipping_Rate\:\:add_meta_data\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/frontend/shipping.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/frontend/upgrade.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: includes/frontend/upgrade.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Core_Statistics and ''cleanup_scheduled…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: woocommerce-priority-processing.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Core_Statistics and ''clear_cache'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: woocommerce-priority-processing.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Core_Statistics and ''schedule_daily…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: woocommerce-priority-processing.php

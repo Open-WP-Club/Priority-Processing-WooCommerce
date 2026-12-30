@@ -6,18 +6,36 @@
     "require": {
         "php": ">=8.2"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/Open-WP-Club/dev-tools",
+            "no-api": true
+        }
+    ],
     "require-dev": {
-        "phpunit/phpunit": "^13.5"
+        "openwpclub/dev-tools": "^1.1",
+        "phpunit/phpunit": "^13.5",
+        "php-stubs/woocommerce-stubs": "^11.3"
     },
     "autoload-dev": {
         "psr-4": {
             "WPP\\Tests\\": "tests/"
         }
     },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "digitalrevolution/php-codesniffer-baseline": true
+        }
+    },
     "scripts": {
         "test": [
             "phpunit",
             "phpunit -c phpunit-permissions.xml.dist"
-        ]
+        ],
+        "check": "owc-check",
+        "post-install-cmd": "test ! -f vendor/bin/owc-hooks || vendor/bin/owc-hooks install",
+        "post-update-cmd": "test ! -f vendor/bin/owc-hooks || vendor/bin/owc-hooks install"
     }
 }

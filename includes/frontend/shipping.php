@@ -172,7 +172,7 @@ class Frontend_Shipping {
 			if ( isset( $request_data['RequestedShipment']['RequestedPackageLineItems'] ) ) {
 				foreach ( $request_data['RequestedShipment']['RequestedPackageLineItems'] as $key => &$item ) {
 					if ( isset( $item['InsuredValue']['Amount'] ) ) {
-						$original_value                                                                                   = floatval( $item['InsuredValue']['Amount'] );
+						$original_value = floatval( $item['InsuredValue']['Amount'] );
 						$request_data['RequestedShipment']['RequestedPackageLineItems'][ $key ]['InsuredValue']['Amount'] = $original_value + $priority_fee;
 
 						$this->log_debug( 'WPP: FedEx declared value: ' . $original_value . ' -> ' . ( $original_value + $priority_fee ) );
@@ -182,7 +182,7 @@ class Frontend_Shipping {
 
 			// Also modify customs value for international shipments.
 			if ( isset( $request_data['RequestedShipment']['CustomsClearanceDetail']['CustomsValue']['Amount'] ) ) {
-				$original_customs                                                                     = floatval( $request_data['RequestedShipment']['CustomsClearanceDetail']['CustomsValue']['Amount'] );
+				$original_customs = floatval( $request_data['RequestedShipment']['CustomsClearanceDetail']['CustomsValue']['Amount'] );
 				$request_data['RequestedShipment']['CustomsClearanceDetail']['CustomsValue']['Amount'] = $original_customs + $priority_fee;
 
 				$this->log_debug( 'WPP: FedEx customs value: ' . $original_customs . ' -> ' . ( $original_customs + $priority_fee ) );
@@ -219,7 +219,7 @@ class Frontend_Shipping {
 		try {
 			// UPS API structure for declared value.
 			if ( isset( $request_data['Package']['PackageServiceOptions']['DeclaredValue']['MonetaryValue'] ) ) {
-				$original_value                                                                       = floatval( $request_data['Package']['PackageServiceOptions']['DeclaredValue']['MonetaryValue'] );
+				$original_value = floatval( $request_data['Package']['PackageServiceOptions']['DeclaredValue']['MonetaryValue'] );
 				$request_data['Package']['PackageServiceOptions']['DeclaredValue']['MonetaryValue'] = $original_value + $priority_fee;
 
 				$this->log_debug( 'WPP: UPS declared value: ' . $original_value . ' -> ' . ( $original_value + $priority_fee ) );
@@ -256,7 +256,7 @@ class Frontend_Shipping {
 		try {
 			// USPS typically uses 'Value' field for declared value.
 			if ( isset( $request_data['Value'] ) ) {
-				$original_value           = floatval( $request_data['Value'] );
+				$original_value        = floatval( $request_data['Value'] );
 				$request_data['Value'] = $original_value + $priority_fee;
 
 				$this->log_debug( 'WPP: USPS declared value: ' . $original_value . ' -> ' . ( $original_value + $priority_fee ) );
@@ -293,7 +293,7 @@ class Frontend_Shipping {
 		try {
 			// DHL API structure varies, but commonly uses 'DeclaredValue'.
 			if ( isset( $request_data['DeclaredValue'] ) ) {
-				$original_value                   = floatval( $request_data['DeclaredValue'] );
+				$original_value                = floatval( $request_data['DeclaredValue'] );
 				$request_data['DeclaredValue'] = $original_value + $priority_fee;
 
 				$this->log_debug( 'WPP: DHL declared value: ' . $original_value . ' -> ' . ( $original_value + $priority_fee ) );

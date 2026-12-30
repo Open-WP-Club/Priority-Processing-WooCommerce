@@ -153,10 +153,10 @@ class Frontend_Blocks_Integration {
 			'fee_is_free'      => $fee_amount <= 0 && '' !== Core_Fee::get_free_reason_for_cart(),
 			'free_hint'        => Core_Fee::get_free_hint(),
 			'dispatch_message' => Core_Schedule::get_dispatch_message(),
-			'fee_label'      => get_option( 'wpp_fee_label', __( 'Priority Processing & Express Shipping', 'woo-priority' ) ),
-			'section_title'  => get_option( 'wpp_section_title', __( 'Express Options', 'woo-priority' ) ),
-			'checkbox_label' => get_option( 'wpp_checkbox_label', __( 'Priority processing + Express shipping', 'woo-priority' ) ),
-			'description'    => get_option( 'wpp_description', __( 'Your order will be processed with priority and shipped via express delivery', 'woo-priority' ) ),
+			'fee_label'        => get_option( 'wpp_fee_label', __( 'Priority Processing & Express Shipping', 'woo-priority' ) ),
+			'section_title'    => get_option( 'wpp_section_title', __( 'Express Options', 'woo-priority' ) ),
+			'checkbox_label'   => get_option( 'wpp_checkbox_label', __( 'Priority processing + Express shipping', 'woo-priority' ) ),
+			'description'      => get_option( 'wpp_description', __( 'Your order will be processed with priority and shipped via express delivery', 'woo-priority' ) ),
 		);
 	}
 
@@ -168,32 +168,32 @@ class Frontend_Blocks_Integration {
 	 */
 	public function extend_checkout_schema(): array {
 		return array(
-			'cutoff_message' => array(
+			'cutoff_message'   => array(
 				'description' => __( 'Same-day cutoff notice', 'woo-priority' ),
 				'type'        => 'string',
 				'readonly'    => true,
 			),
-			'cutoff_ts'      => array(
+			'cutoff_ts'        => array(
 				'description' => __( 'Cutoff timestamp in milliseconds', 'woo-priority' ),
 				'type'        => 'number',
 				'readonly'    => true,
 			),
-			'enabled'        => array(
+			'enabled'          => array(
 				'description' => __( 'Whether priority processing is available', 'woo-priority' ),
 				'type'        => 'boolean',
 				'readonly'    => true,
 			),
-			'limit_reached'  => array(
+			'limit_reached'    => array(
 				'description' => __( 'Whether the daily priority limit has been reached', 'woo-priority' ),
 				'type'        => 'boolean',
 				'readonly'    => true,
 			),
-			'limit_message'  => array(
+			'limit_message'    => array(
 				'description' => __( 'Notice shown when the daily priority limit is reached', 'woo-priority' ),
 				'type'        => 'string',
 				'readonly'    => true,
 			),
-			'is_active'      => array(
+			'is_active'        => array(
 				'description' => __( 'Whether priority processing is currently active', 'woo-priority' ),
 				'type'        => 'boolean',
 				'readonly'    => true,
@@ -218,27 +218,27 @@ class Frontend_Blocks_Integration {
 				'type'        => 'string',
 				'readonly'    => true,
 			),
-			'fee_amount'     => array(
+			'fee_amount'       => array(
 				'description' => __( 'Priority processing fee amount', 'woo-priority' ),
 				'type'        => 'number',
 				'readonly'    => true,
 			),
-			'fee_label'      => array(
+			'fee_label'        => array(
 				'description' => __( 'Fee label text', 'woo-priority' ),
 				'type'        => 'string',
 				'readonly'    => true,
 			),
-			'section_title'  => array(
+			'section_title'    => array(
 				'description' => __( 'Section title', 'woo-priority' ),
 				'type'        => 'string',
 				'readonly'    => true,
 			),
-			'checkbox_label' => array(
+			'checkbox_label'   => array(
 				'description' => __( 'Checkbox label text', 'woo-priority' ),
 				'type'        => 'string',
 				'readonly'    => true,
 			),
-			'description'    => array(
+			'description'      => array(
 				'description' => __( 'Description text', 'woo-priority' ),
 				'type'        => 'string',
 				'readonly'    => true,
@@ -253,13 +253,16 @@ class Frontend_Blocks_Integration {
 	 * @return array<string, array<string, mixed>> Schema definition
 	 */
 	public function extend_cart_schema(): array {
-		return array_merge( $this->extend_checkout_schema(), array(
-			'cart_message' => array(
-				'description' => __( 'Eligible cart motivational message', 'woo-priority' ),
-				'type'        => 'string',
-				'readonly'    => true,
-			),
-		) );
+		return array_merge(
+			$this->extend_checkout_schema(),
+			array(
+				'cart_message' => array(
+					'description' => __( 'Eligible cart motivational message', 'woo-priority' ),
+					'type'        => 'string',
+					'readonly'    => true,
+				),
+			)
+		);
 	}
 
 	/**

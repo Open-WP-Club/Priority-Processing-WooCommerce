@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="woo-priority">
+	<description>Coding standard for woo-priority: the shared Open WP Club rules.</description>
+
+	<file>woocommerce-priority-processing.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+
+	<rule ref="OpenWPClub"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="woo-priority"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wpp"/>
+				<element value="woo_priority"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

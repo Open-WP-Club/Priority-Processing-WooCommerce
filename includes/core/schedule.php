@@ -31,10 +31,14 @@ class Core_Schedule {
 	 */
 	public static function get_working_days(): array {
 		$days = get_option( 'wpp_working_days', self::ALL_DAYS );
-		$days = is_array( $days ) ? array_values( array_unique( array_filter(
-			array_map( 'intval', $days ),
-			static fn( int $day ): bool => $day >= 1 && $day <= 7
-		) ) ) : array();
+		$days = is_array( $days ) ? array_values(
+			array_unique(
+				array_filter(
+					array_map( 'intval', $days ),
+					static fn( int $day ): bool => $day >= 1 && $day <= 7
+				)
+			)
+		) : array();
 
 		return $days ?: array_map( 'intval', self::ALL_DAYS );
 	}
