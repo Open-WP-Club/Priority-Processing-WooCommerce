@@ -50,7 +50,7 @@ class Admin_WC_Settings_Tab {
 	 * Whether the current admin request is for our settings tab
 	 */
 	public static function is_tab_request(): bool {
-		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['tab'] ) ) : '';
+		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only tells which screen is open; nothing is changed.
 
 		return $tab === self::TAB_ID;
 	}
@@ -59,7 +59,7 @@ class Admin_WC_Settings_Tab {
 	 * Target for the old WooCommerce > Priority Processing page, or null when the request is for another page
 	 */
 	public static function get_legacy_redirect_url(): ?string {
-		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['page'] ) ) : '';
+		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only tells which screen is open; nothing is changed.
 
 		return $page === self::LEGACY_PAGE_SLUG ? self::get_tab_url() : null;
 	}

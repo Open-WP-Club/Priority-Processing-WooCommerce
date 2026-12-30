@@ -76,7 +76,7 @@ class Admin_Order_List {
 	 * Currently requested filter, sanitized
 	 */
 	private function get_requested_filter(): string {
-		return self::sanitize_filter( wp_unslash( $_GET[ self::FILTER_PARAM ] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return self::sanitize_filter( wp_unslash( $_GET[ self::FILTER_PARAM ] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a list filter that changes nothing; sanitize_filter() allows only its three values.
 	}
 
 	/**
