@@ -578,6 +578,9 @@ class Core_Orders {
 		);
 
 		if ( is_wp_error( $refund ) ) {
+			// The caller logs the message and returns it in a JSON error, which the
+			// order screen shows with alert(): it is never printed as HTML.
+			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: error message from WooCommerce or the payment gateway */
@@ -585,6 +588,7 @@ class Core_Orders {
 					$refund->get_error_message()
 				)
 			);
+			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		$order->add_order_note(

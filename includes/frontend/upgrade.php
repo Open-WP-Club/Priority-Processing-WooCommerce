@@ -221,7 +221,7 @@ class Frontend_Upgrade {
 			)
 		);
 		if ( is_wp_error( $upgrade ) ) {
-			throw new Exception( $upgrade->get_error_message() );
+			throw new Exception( $upgrade->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the caller only logs it; the customer sees a generic notice.
 		}
 
 		$upgrade->set_currency( $order->get_currency() );

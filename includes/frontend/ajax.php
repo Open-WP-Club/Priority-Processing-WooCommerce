@@ -120,6 +120,8 @@ class Frontend_AJAX {
 	 * @return bool Whether priority processing should be enabled
 	 */
 	private function get_priority_status_from_request(): bool {
+		// Called only from update_priority_status(), after it has verified the nonce.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
 		$priority_enabled = false;
 
 		// Check 'priority_enabled' parameter (Block checkout).
@@ -133,6 +135,7 @@ class Frontend_AJAX {
 			$value            = sanitize_text_field( wp_unslash( $_POST['priority'] ) );
 			$priority_enabled = in_array( $value, array( 'true', '1', 1 ), true );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		return $priority_enabled;
 	}
